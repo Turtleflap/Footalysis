@@ -1,0 +1,13 @@
+#!/bin/bash
+#BSUB -J blokk_clips
+#BSUB -q gpua100
+#BSUB -W 2:00
+#BSUB -n 4
+#BSUB -R "span[hosts=1]"
+#BSUB -R "rusage[mem=8GB]"
+#BSUB -gpu "num=1:mode=exclusive_process"
+#BSUB -o logs/clips_%J.out
+#BSUB -e logs/clips_%J.err
+# Runs even if training failed. It then uses the standard YOLO26 weights.
+. hpc/where.sh; export PYTHONUNBUFFERED=1
+python video/make_clips.py

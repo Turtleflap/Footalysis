@@ -1,0 +1,1 @@
+window.CLIPS=[{"id": "128057_1445", "title": "Pushed back to a low block"}, {"id": "128057_2560", "title": "From low block to high block"}, {"id": "128057_1695", "title": "Holding a mid block"}, {"id": "128057_1200", "title": "Mid block, then a high block"}, {"id": "demo", "title": "Dropping from high to low"}];

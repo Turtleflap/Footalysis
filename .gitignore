@@ -1,0 +1,16 @@
+data/
+!site/data/
+out/
+runs/
+logs/
+work/
+privat/
+__pycache__/
+*.pt
+*.npz
+*.jsonl
+.DS_Store
+# match video never goes in the repository, only the clips on the site
+*.mp4
+*.mkv
+!site/clips/*.mp4

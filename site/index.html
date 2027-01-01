@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blokk: see how a team defends</title>
+<meta name="description" content="Blokk finds every player in a football video and shows how the defending team is set up, drawn on the pitch.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='1' width='6' height='14' fill='%233b93a0'/%3E%3Ccircle cx='7' cy='8' r='3' fill='%231f5fd0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header><h1>Blokk</h1><p>See how a team defends</p><nav><button id="how">How it works</button><a id="repo" hidden>Code</a></nav></header>
+<main>
+  <div class="stage" id="stage">
+    <div class="scene" id="scene">
+      <video id="v" muted playsinline preload="auto"></video>
+      <svg id="g" aria-hidden="true"></svg>
+      <svg id="map" aria-hidden="true"></svg>
+    </div>
+    <div class="plate" id="plate" aria-live="polite"><p id="team"></p><p id="block"></p></div>
+    <button class="big" id="big" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+  </div>
+  <div class="ctl">
+    <button id="play">Play</button>
+    <div class="track"><div id="bar" aria-hidden="true"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Clip time"></div>
+  </div>
+  <ol id="chap"></ol>
+  <section id="more" hidden><h2>Clips</h2><div id="pick"></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+  <h2 id="dt">How it works</h2>
+  <ol>
+    <li>YOLO26, trained further on six university matches, finds the players five times a second.</li>
+    <li>The painted lines on the pitch turn pixels into metres.</li>
+    <li>Shirt colour splits the teams.</li>
+    <li>A small neural network reads the shape of the ten outfield defenders: high, mid or low block.</li>
+  </ol>
+  <h3>How good is it?</h3>
+  <p id="q"></p>
+  <p>The clips here are the best of eight that were tried. Across all eight, from a match it was not trained on, it finds 90% of the outfield players and shows the right block 94% of the time.</p>
+  <p>On 20 professional matches, always ones it had not seen, the network agrees with the data provider’s label in 86% of frames. <a href="matches.html">Try it on full matches</a>.</p>
+  <h3>What it doesn’t do</h3>
+  <p>It needs a fixed camera that sees the whole pitch. Who has the ball comes from the dataset’s event list, not from the video.</p>
+  <p class="cr" id="cr"></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script src="clips/index.js"></script><script src="viewer.js"></script>
+</body></html>

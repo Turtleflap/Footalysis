@@ -1,0 +1,13 @@
+#!/bin/bash
+#BSUB -J blokk_test
+#BSUB -q gpua100
+#BSUB -W 0:30
+#BSUB -n 4
+#BSUB -R "span[hosts=1]"
+#BSUB -R "rusage[mem=8GB]"
+#BSUB -gpu "num=1:mode=exclusive_process"
+#BSUB -o logs/test_%J.out
+#BSUB -e logs/test_%J.err
+# Every step on two minutes of video. Writes to its own folder, so the night starts clean.
+. hpc/where.sh; export PYTHONUNBUFFERED=1 BLOKK_RUN=test; nvidia-smi --query-gpu=name,memory.total --format=csv
+python video/train_yolo.py --train 118576 --val 117093 --limit 1500 --hours .3 && python video/make_clips.py --matches 128057 --tries 1 --keep 0 && echo "TEST OK"

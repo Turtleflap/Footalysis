@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blokk: full matches and accuracy</title>
+<meta name="description" content="A small neural network that reads a football team's defensive block from player positions. Runs in your browser on real match data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='1' width='6' height='14' fill='%233b93a0'/%3E%3Ccircle cx='7' cy='8' r='3' fill='%231f5fd0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><strong><a href="index.html">Blokk</a></strong><nav><a href="#report">Match report</a><a href="#accuracy">Accuracy</a><a href="#limits">Limits</a><a id="repo" hidden>Code</a></nav></header>
+<main>
+<section class="intro">
+  <h1>How high is this team defending?</h1>
+  <p>A neural network answers from the positions of the ten outfield defenders. It never sees the ball or the opponents. Drag any player in the shaded team and it reads the shape again.</p>
+</section>
+
+<section class="desk" aria-label="Match replay">
+  <div class="stage">
+    <svg id="pitch" role="group" aria-label="Pitch with players"></svg>
+    <div class="ctl">
+      <button id="play" class="main">Pause</button>
+      <button id="next">Next defensive spell</button>
+      <button id="reset" hidden>Put players back</button>
+      <label>Match <select id="match"></select></label>
+      <label>Speed <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+    </div>
+    <canvas id="strip" height="56" aria-hidden="true"></canvas>
+    <input id="seek" type="range" min="0" value="0" step="1" aria-label="Match time">
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside class="read" aria-live="off">
+    <p class="who" id="who"></p>
+    <p class="call" id="call"></p>
+    <dl class="prob" id="prob"></dl>
+    <p class="truth" id="truth"></p>
+    <fieldset>
+      <legend>Make it harder</legend>
+      <label class="check"><input type="checkbox" id="tv"> Hide players outside the TV picture</label>
+      <label for="noise">Position error per player: <output id="nout">0 m</output></label>
+      <input type="range" id="noise" min="0" max="5" step="0.5" value="0">
+    </fieldset>
+  </aside>
+</section>
+
+<section id="report"><h2>What a coach could take from this match</h2><div id="teams" class="teams"></div></section>
+
+<section id="accuracy" class="two">
+  <div><h2>It agrees with SkillCorner’s label in <span id="acc"></span> of frames</h2>
+    <p id="acctext"></p>
+    <p>Tracking players from video gives errors of a few metres, so I tested how much error the reading survives. Training on deliberately messy positions costs almost nothing on clean data and holds up better when positions are wrong.</p>
+    <details><summary>Show the numbers</summary><table id="tab"></table><p>Error is the standard deviation in each direction, drawn separately for every player and frame.</p></details></div>
+  <figure><figcaption>Agreement with the label, by position error</figcaption><svg id="chart" viewBox="0 0 460 280" role="img" aria-label="Line chart. Trained on messy positions falls slower than trained on clean positions as error grows."></svg></figure>
+</section>
+
+<section id="limits"><h2>What it can’t do yet</h2>
+  <ul>
+    <li><b>The matches here start from tracking data.</b> The <a href="index.html">front page</a> runs the same model on video.</li>
+    <li><b>It must be told when play is settled.</b> Counter-attacks, set pieces and loose balls are left out using the label in the data.</li>
+    <li><b>“Right” means agreeing with one provider.</b> In SkillCorner’s data the block always follows the attacking phase, so another provider could draw the lines elsewhere.</li>
+    <li><b>A simple rule gets close.</b> Average team height alone reaches <span id="rule"></span>. The network adds the rest, and it still works when players are missing.</li>
+  </ul>
+</section>
+</main>
+<footer><p>Built by Henrik Træland, engineering and ICT student at NTNU. Match data: <a href="https://github.com/SkillCorner/opendata">SkillCorner Open Data</a> (MIT), Australian A-League 2024/25. The three matches here were kept out of training. Everything runs on your device.</p></footer>
+<script src="data/index.js"></script><script src="data/model.js"></script><script src="app.js"></script>
+</body></html>

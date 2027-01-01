@@ -1,0 +1,16 @@
+#!/bin/bash
+#BSUB -J blokk_train
+#BSUB -q gpua100
+#BSUB -W 22:00
+#BSUB -n 8
+#BSUB -R "span[hosts=1]"
+#BSUB -R "rusage[mem=6GB]"
+#BSUB -gpu "num=1:mode=exclusive_process"
+#BSUB -o logs/train_%J.out
+#BSUB -e logs/train_%J.err
+. hpc/where.sh; export PYTHONUNBUFFERED=1; nvidia-smi --query-gpu=name,memory.total --format=csv
+# Trains as long as possible, but never past the time below. A smaller batch is tried if the first one does not fit. The clips are made in the same job, so they do not wait in the queue again.
+R="$BLOKK_DATA/night"
+for b in 16 8 4; do python video/train_yolo.py --batch $b --hours 19.5 --until ${BLOKK_UNTIL:-2027-01-01T12:00}; [ -f "$R/players.pt" ] && break; done
+[ -f "$R/players.pt" ] || cp "$R/runs/players/weights/best.pt" "$R/players.pt" 2>/dev/null
+[ -f "$R/players.pt" ] && python video/make_clips.py
