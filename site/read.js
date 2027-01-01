@@ -456,18 +456,21 @@ function Tabs(keys, pick) {
     }[k];
     const h = document.createElement("small");
     h.textContent = {
-      block: "how high they defend",
-      behind: "last defender to goal",
+      block: "how high up",
+      behind: "to own goal",
       length: "front to back",
       width: "side to side",
       gap: "in the back line",
-      ball: "between ball and goal",
-      space: "of the space is theirs",
+      ball: "behind the ball",
+      space: "of the space",
     }[k];
     b.title = "Show on the pitch: " + LENS[k].name.toLowerCase();
     v.textContent = "–";
     b.append(v, s, h);
-    b.onclick = () => pick(k);
+    b.onclick = () => {
+      box.classList.add("used");
+      pick(k);
+    };
     box.append(b);
     B[k] = [b, v];
   }

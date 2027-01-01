@@ -1181,8 +1181,8 @@ dialog button {
 
 /* Wide screens: the picture takes the height that is left, and everything else sits beside it */
 @media (min-width: 1180px) {
-  .index { --picture: calc((100vh - 283px) * 1.7778); --side: clamp(320px, 100% - var(--picture), 440px); --gutter: 24px; }
-  .index.video { --picture: calc((100vh - 339px) * 2); }
+  .index { --picture: calc((100vh - 290px) * 1.7778); --side: clamp(320px, 100% - var(--picture), 440px); --gutter: 24px; }
+  .index.video { --picture: calc((100vh - 346px) * 2); }
   .index .mast .wrap { min-height: 52px; }
   .index :is(.wrap, main, footer) { width: min(100% - 48px, var(--picture) + 440px); }
   .index main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 20px; }
@@ -1215,7 +1215,7 @@ dialog button {
   #continue { margin: 4px 0 0; padding: 7px 16px; }
   .video #player:not(:fullscreen, .expanded) .analysis { padding: 14px 16px; gap: 8px; justify-content: flex-start; }
   .video #player:not(:fullscreen, .expanded) #block { font-size: 24px; }
-  .video #player:not(:fullscreen, .expanded) #radar { max-height: clamp(110px, 100vh - 590px, 260px); }
+  .video #player:not(:fullscreen, .expanded) #radar { max-height: clamp(110px, 100vh - 612px, 260px); }
   .video #player:not(:fullscreen, .expanded) .metrics { padding-top: 8px; }
   .video #player:not(:fullscreen, .expanded) .metrics dd { font-size: 18px; margin: 0; }
   .video .explain { padding: 12px 16px; align-items: flex-start; }
@@ -1225,7 +1225,7 @@ dialog button {
   .index.video { --picture: calc((100vh - 222px) * 2); }
   .index #player:not(:fullscreen, .expanded) { grid-template-areas: "stage list" "stage figures" "stage text" "ctl text"; grid-template-rows: auto auto 1fr auto; }
   .figures { border-bottom: 1px solid var(--line); }
-  .video .explain { border-top: 0; }
+  .video .explain { border-top: 0; height: 0; min-height: 100%; overflow-y: auto; }
   .figures .numbers { padding: 8px 16px 0; }
   .figures #tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 6px; }
   .figures #tabs button { padding: 7px 4px; gap: 0; }
@@ -1234,3 +1234,28 @@ dialog button {
   .figures #tabs small { font-size: 11px; white-space: normal; line-height: 1.2; }
   .video #player:not(:fullscreen, .expanded) .metrics { display: none; }
 }
+
+/* The numbers are buttons: each one draws its measurement on the pitch */
+.figures .numbers { display: flex; align-items: center; gap: 7px; padding: 10px 14px 0; color: var(--ink); }
+.figures .numbers b { margin: 0; }
+.numbers .icon { width: 18px; height: 18px; color: var(--accent); }
+.tap { display: none; }
+@media (hover: none) { .tap { display: inline; } .click { display: none; } }
+.figures #tabs { gap: 6px; margin: 0; padding: 8px 12px 12px; border: 0; overflow: visible; }
+.figures #tabs button, .figures #tabs button:nth-child(-n + 3) {
+  border: 1px solid #c8cdd5;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 1px 2px #15171b1f;
+  transition: border-color .15s, background .15s, box-shadow .15s, transform .15s;
+}
+.figures #tabs button:hover { border-color: var(--accent); background: #f6faff; box-shadow: 0 3px 8px #15171b26; transform: translateY(-1px); }
+.figures #tabs button:active { transform: none; box-shadow: none; }
+.figures #tabs button[aria-pressed="true"] { border-color: var(--accent); background: var(--selected); box-shadow: inset 0 0 0 1px var(--accent); }
+.figures #tabs button[aria-pressed="true"]::before { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #tabs:not(.used) button:not([aria-pressed="true"]) { animation: nudge .9s ease-in-out 2s 2; }
+  #tabs:not(.used) button:nth-child(3n + 2) { animation-delay: 2.12s; }
+  #tabs:not(.used) button:nth-child(3n) { animation-delay: 2.24s; }
+}
+@keyframes nudge { 50% { border-color: var(--accent); background: var(--selected); } }
