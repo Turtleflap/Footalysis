@@ -1259,3 +1259,45 @@ dialog button {
   #tabs:not(.used) button:nth-child(3n) { animation-delay: 2.24s; }
 }
 @keyframes nudge { 50% { border-color: var(--accent); background: var(--selected); } }
+
+/* A bar along the bottom of each number says what a click does */
+.figures .numbers { font-size: 17px; line-height: 1.2; letter-spacing: -.01em; gap: 8px; }
+.numbers .icon { width: 23px; height: 23px; }
+.figures #tabs button, .figures #tabs button:nth-child(-n + 3) { padding: 6px 4px 28px; overflow: hidden; gap: 0; }
+.figures #tabs button::after {
+  content: "Show";
+  position: absolute;
+  inset: auto 0 0;
+  font-size: 12px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--selected);
+  border-top: 1px solid #c9dcf8;
+}
+.figures #tabs button:hover::after { color: white; background: #3d7bd9; border-color: #3d7bd9; }
+.figures #tabs button[aria-pressed="true"]::after { content: "Showing"; color: white; background: var(--accent); border-color: var(--accent); }
+@media (min-width: 1180px) {
+  #moments { grid-auto-rows: clamp(29px, 100vh / 22 - 2px, 36px); }
+  .index { --picture: calc((100vh - 318px) * 1.7778); }
+  .index.video { --picture: calc((100vh - 374px) * 2); }
+}
+@media (min-width: 1340px) and (min-height: 700px) {
+  .index { --picture: calc((100vh - 166px) * 1.7778); }
+  .index.video { --picture: calc((100vh - 222px) * 2); }
+  .figures #tabs { padding: 7px 12px 10px; }
+  .video #player:not(:fullscreen, .expanded) #radar { max-height: clamp(84px, 100vh - 655px, 260px); }
+  #read { height: 0; min-height: 100%; padding-block: 10px; gap: 5px; }
+  .video .explain { padding-block: 10px; }
+  #player:not(:fullscreen, .expanded) :is(#read, .explain) #txt { font-size: 14px; }
+}
+/* A shorter sidebar: keep the numbers and the text, drop the small print */
+@media (min-width: 1340px) and (max-width: 1490px) and (min-height: 700px) {
+  .index { --side: clamp(346px, 100% - var(--picture), 440px); }
+  .figures #tabs small { display: none; }
+  .figures .numbers { font-size: 15.5px; gap: 6px; }
+  .numbers .icon { width: 21px; height: 21px; }
+  #player:not(:fullscreen, .expanded) #continue { min-height: 0; height: 28px; padding-block: 0; font-size: 13px; }
+  #player:not(:fullscreen, .expanded) #read .num { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  #player:not(:fullscreen, .expanded) #read #val { margin: 0; font-size: 18px; order: -1; }
+}
