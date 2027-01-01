@@ -110,11 +110,12 @@
   const layer = el("g", {}, g);
   let mode = "block",
     readings = [],
-    cycle = false,
+    cycle = !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    pinned = false, // a measurement the viewer has chosen stays on screen
     view = "tactics",
     elapsed = 0;
   const tabs = Tabs(modes, (k) => {
-    cycle = false;
+    pinned = true;
     setView("tactics");
     selectMode(k);
     draw(true);
@@ -125,9 +126,11 @@
     elapsed = 0;
     $("tour").setAttribute("aria-pressed", cycle);
   }
+  // Auto cycle plays the clips once through and shows a new measurement every eight seconds.
   $("tour").onclick = () => {
-    setView("tactics");
     cycle = !cycle;
+    pinned = false;
+    V.loop = !cycle;
     selectMode(mode);
   };
   selectMode(mode);
@@ -328,7 +331,7 @@
     const ball = ballSpot(s);
     if (ball) focus.push(px(...ball));
     follow(focus, jump || t < lastTime, ball && px(...ball));
-    if (cycle && !jump && !V.paused) {
+    if (cycle && !pinned && view === "tactics" && !jump && !V.paused) {
       elapsed += Math.max(0, t - lastTime) / V.playbackRate;
       if (elapsed >= 8) selectMode(modes[(modes.indexOf(mode) + 1) % modes.length]);
     }
@@ -483,7 +486,7 @@
     $("error").hidden = true;
     V.poster = window.INLINE ? "" : "clips/" + id + ".jpg";
     V.src = window.INLINE?.[id] || "clips/" + id + ".mp4";
-    V.loop = true;
+    V.loop = !cycle;
     V.playbackRate = Number($("speed").value);
     g.setAttribute("viewBox", "0 0 " + C.aspect * 1000 + " 1000");
     const map = $("map");
@@ -551,10 +554,6 @@
     $("overlay").title = visible ? "Hide overlay" : "Show tactical overlay";
     g.style.visibility = visible ? "visible" : "hidden";
     $("map").style.visibility = visible ? "visible" : "hidden";
-    if (view !== "tactics") {
-      cycle = false;
-      $("tour").setAttribute("aria-pressed", false);
-    }
   }
   for (const id of layers) $(id).onclick = () => {
     setView(id);
@@ -562,6 +561,10 @@
   };
   $("overlay").onclick = () => $(view === "film" ? "tactics" : "film").onclick();
   V.onplay = V.onpause = sync;
+  V.onended = () => {
+    const next = CLIPS[CLIPS.findIndex((c) => c.id === C.id) + 1];
+    if (cycle && next) load(next.id, true);
+  };
   V.onseeked = () => draw(true);
   V.onloadedmetadata = () => {
     V.playbackRate = Number($("speed").value);

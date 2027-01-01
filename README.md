@@ -4,15 +4,15 @@
 
 **Site (private, needs a Netlify login):** https://footalysis.netlify.app
 
-![Footalysis on match video: the defending team in a mid block, 42 metres from its own goal, with the ball carrier marked](readme.jpg)
+![Brazil vs Norway in Footalysis: Norway in a low block on the TV picture, with the ball carrier marked](readme.jpg)
 
 ## Presenting locally
 
 Open `site/index.html` in a modern browser. The site uses local scripts, data and the video clips. Keep the folder together. No build or internet connection is required. Netlify uses the same `site` directory.
 
-- **Brazil–Norway** opens the match on the TV picture, or on a 3D pitch. Choose a moment, then a measurement. Team shape stops at the annotated plays, long enough to read the note, and then plays on. Select Continue to skip ahead, or pause to stay.
-- **Video analysis** pairs the match footage with a synchronised pitch diagram. Original, Player positions and Tactical view switch layers without seeking. Optional Auto cycle changes the measurement every eight seconds. Choose a measurement to keep it on screen. The layers control hides or shows the video graphics.
-- In either replay, press Space to play or pause, the arrow keys to seek one second, or F to switch full screen. The speed menu goes from 0.25× to 2×. Reduced motion disables automatic playback.
+- **Brazil–Norway** is the front page. It opens the match on the TV picture, or on a 3D pitch. Choose a moment, then a measurement. Team shape stops at the annotated plays, long enough to read the note, and then plays on. Select Continue to skip ahead, or pause to stay. Auto cycle is on from the start and plays the six moments once through.
+- **Video analysis** pairs the match footage with a synchronised pitch diagram. Original, Player positions and Tactical view switch layers without seeking. Auto cycle is on from the start: it plays the four clips once through and changes the measurement every eight seconds. Choose a measurement to keep it on screen. The layers control hides or shows the video graphics.
+- On both pages, press Space to play or pause, the arrow keys to seek one second, or F to switch full screen. The speed menu goes from 0.25× to 2×. Reduced motion disables automatic playback.
 - **Full matches** lets you move defenders and compare the model’s classification with the provider’s label.
 
 ## Keep this private
@@ -63,7 +63,7 @@ The tactics model lives in `data.py`, `net.py` and `export.py`. Get its data wit
 
 **Overnight on a cluster (LSF, one A100):** `bash hpc/start.sh`. It installs, downloads, fine-tunes YOLO26 overnight on marked clips from six matches, and builds new clips from another match. The new weights are only used if they beat the standard ones.
 
-**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. The [Brazil–Norway page](https://footalysis.netlify.app/replay.html) shows six moments measured this way. The notes there were written by hand, and the player with the ball was marked by hand. This part is new, and its positions have not been checked against tracking data.
+**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. The [Brazil–Norway page](https://footalysis.netlify.app) shows six moments measured this way. The notes there were written by hand, and the player with the ball was marked by hand. This part is new, and its positions have not been checked against tracking data.
 
 ## Limits
 

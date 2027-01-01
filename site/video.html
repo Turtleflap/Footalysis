@@ -1,14 +1,274 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="index video">
   <head>
     <meta charset="utf-8" />
-    <title>Footalysis</title>
-    <script>
-      location.replace("index.html" + location.search + location.hash);
-    </script>
-    <link rel="canonical" href="index.html" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Video analysis | Footalysis</title>
+    <meta
+      name="description"
+      content="Watch defensive blocks change on match footage and a synchronised pitch map. Compare the back line, depth and width of the defending team."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="viewer.css" />
   </head>
   <body>
-    <p><a href="index.html">Video analysis</a></p>
+    <header class="mast">
+      <div class="wrap">
+        <a class="brand" href="index.html"
+          ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+            <g transform="skewX(-13) translate(8 0)" fill="currentColor">
+              <path d="M2 4h29v6H2zM2 15h21v6H2zM2 26h7v10H2z" />
+              <circle cx="20" cy="30" r="4" />
+            </g></svg
+          >Footalysis</a
+        >
+        <nav aria-label="Main">
+          <a href="index.html">Brazil–Norway</a>
+          <a href="video.html" aria-current="page">Video analysis</a>
+          <a href="matches.html">Full matches</a>
+        </nav>
+        <a
+          class="repo"
+          id="repo"
+          href="https://github.com/Turtleflap/Football-tactics-analysis"
+          aria-label="Source code on GitHub"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <path d="M8 7 3 12l5 5m8-10 5 5-5 5M14 4l-4 16" /></svg
+          ><span>Source code</span>
+        </a>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Player tracking and defensive shape</h1>
+          <p>YOLO26 finds the players, and a second model reads the defensive block. Choose a clip, or let all four play.</p>
+        </div>
+        <button class="outline" id="how" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5m0-9v.4" />
+          </svg>
+          How it works
+        </button>
+      </div>
+      <section id="more" aria-label="Choose a clip" hidden>
+        <h2>Match clips</h2>
+        <div id="pick"></div>
+        <button id="tour" class="switch" aria-pressed="false" title="Play the next clip and show the next number by itself">Auto cycle</button>
+      </section>
+      <div class="viewbar" role="group" aria-label="Video layers">
+        <button id="film" aria-pressed="false">Original</button>
+        <button id="positions" aria-pressed="false">Player positions</button>
+        <button id="tactics" aria-pressed="true">Tactical view</button>
+        <span id="clipname"></span>
+      </div>
+      <section id="player" aria-label="Video and tactical analysis">
+        <div class="stage" id="stage">
+          <div class="scene" id="scene">
+            <video id="v" muted playsinline preload="auto" aria-label="Match footage"></video>
+            <svg id="g" aria-hidden="true"></svg>
+            <svg id="map" aria-hidden="true"></svg>
+          </div>
+          <p id="error" role="alert" hidden></p>
+        </div>
+        <div class="ctl">
+          <button id="play" aria-label="Play" title="Play (Space)">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M6 3.8Q6 2 7.6 3L21 11Q22.6 12 21 13L7.6 21Q6 22 6 20.2Z"
+              /></svg
+            ><svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path fill="currentColor" stroke="none" d="M5 4H10V20H5ZM14 4H19V20H14Z" />
+            </svg>
+          </button>
+          <span id="elapsed">0:00</span>
+          <div class="track">
+            <div id="bar" aria-hidden="true"></div>
+            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Clip time" />
+          </div>
+          <span id="duration"></span>
+          <select id="speed" aria-label="Playback speed" title="Playback speed">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option selected value="1">1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+          <button
+            id="overlay"
+            aria-label="Show tactical overlay"
+            aria-pressed="true"
+            title="Hide tactical overlay"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5" />
+            </svg>
+          </button>
+          <button id="expand" aria-label="Full screen" title="Full screen (F)">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" /></svg
+            ><svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6" />
+            </svg>
+          </button>
+        </div>
+        <aside class="analysis" aria-label="Defensive shape">
+          <div class="plate">
+            <p id="kit">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+                <path
+                  d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3a4 4 0 0 1-8 0Z"
+                  fill="currentColor"
+                /></svg
+              ><span id="team"></span>
+            </p>
+            <h2 id="block" aria-live="polite"></h2>
+          </div>
+          <svg
+            id="radar"
+            viewBox="-56 -36 112 72"
+            role="img"
+            aria-label="Overhead view of tracked players and defensive line"
+          ></svg>
+          <p class="key">
+            <svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11 1 1h14Z" /></svg>Player with the ball
+          </p>
+          <dl class="metrics">
+            <div>
+              <dt>Line to goal</dt>
+              <dd id="distance">–</dd>
+            </div>
+            <div>
+              <dt>Blue players</dt>
+              <dd id="blueCount">–</dd>
+            </div>
+            <div>
+              <dt>White players</dt>
+              <dd id="whiteCount">–</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+      <div class="explain">
+        <p id="txt" aria-live="polite"></p>
+      </div>
+      <p class="numbers"><b>The defending team in numbers</b> Choose one to see it on the pitch</p>
+      <div id="tabs" role="group" aria-label="Choose a tactical measurement"></div>
+      <nav class="phases" aria-label="Jump to phase"><ol id="chap"></ol></nav>
+      <p class="method">The map counts tracked outfield players. The overlays use precomputed detections at 5 frames per second. Pitch markings convert image coordinates to metres. Shirt colour separates the teams. The player with the ball was marked by hand from the video. <a href="matches.html#results">Results</a></p>
+      <a class="match" href="index.html"
+        ><svg viewBox="-54 -35.5 72 71" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path fill="#203043" d="M-54-35.5h72v71h-72z" />
+          <path
+            fill="none"
+            stroke="#fff"
+            stroke-opacity=".75"
+            stroke-width=".4"
+            d="M18-34H-52.5V34H18M0-34V34M-52.5-20.2H-36V20.2H-52.5M-52.5-9.2H-47V9.2H-52.5M9.2 0A9.2 9.2 0 1 1-9.2 0A9.2 9.2 0 1 1 9.2 0"
+          />
+          <polygon
+            points="-24.3,-10.8 -22.5,-28.3 -15.3,-21.2 0.9,-3.9 -4.2,5 -14.4,16.5 -22.5,16.4 -23.6,3.2"
+            fill="#8cbaff"
+            fill-opacity=".55"
+            stroke="#fff"
+            stroke-width=".4"
+          />
+          <g fill="#eb323e" stroke="#14232b" stroke-width=".4">
+            <circle cx="-11.5" cy="-27.6" r="1.7" />
+            <circle cx="-8.4" cy="-9.7" r="1.7" />
+            <circle cx="-11.7" cy="18.9" r="1.7" />
+            <circle cx="-3" cy="22.8" r="1.7" />
+            <circle cx="-19.4" cy="0.9" r="1.7" />
+            <circle cx="-3.7" cy="2.7" r="1.7" />
+            <circle cx="-15.4" cy="9" r="1.7" />
+            <circle cx="-21.1" cy="-32.4" r="1.7" />
+          </g>
+          <g fill="#ffde28" stroke="#14232b" stroke-width=".4">
+            <circle cx="-13.9" cy="4" r="1.7" />
+            <circle cx="-22.5" cy="-28.3" r="1.7" />
+            <circle cx="-4.2" cy="5" r="1.7" />
+            <circle cx="-15" cy="-9.6" r="1.7" />
+            <circle cx="-14.4" cy="16.5" r="1.7" />
+            <circle cx="-15.3" cy="-21.2" r="1.7" />
+            <circle cx="-24.3" cy="-10.8" r="1.7" />
+            <circle cx="-23.6" cy="3.2" r="1.7" />
+            <circle cx="0.9" cy="-3.9" r="1.7" />
+            <circle cx="-22.5" cy="16.4" r="1.7" />
+          </g>
+        </svg>
+        <div>
+          <p>World Cup 2026</p>
+          <h2>Brazil vs Norway</h2>
+          <p>Six moments on the TV picture, with tactical notes at each turning point.</p>
+        </div>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+          <path d="M4 12H20M13 5L20 12L13 19" /></svg
+      ></a>
+    </main>
+    <footer>
+      Footalysis by Henrik Træland
+      <a href="matches.html#results"
+        >Results
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+          <path d="M4 12H20M13 5L20 12L13 19" /></svg
+      ></a>
+    </footer>
+    <dialog id="dlg" aria-labelledby="dt">
+      <h2 id="dt">How it works</h2>
+      <ol>
+        <li>
+          YOLO26 detects players five times a second. The clips use a version fine-tuned on six
+          university matches.
+        </li>
+        <li>The painted lines on the pitch turn pixels into metres.</li>
+        <li>Shirt colour splits the teams.</li>
+        <li>A neural network classifies the defensive block using the ten outfield players.</li>
+      </ol>
+      <p>
+        Choose a measurement to draw it on the film. Auto cycle changes the view every eight seconds.
+        The yellow line marks the back line on the overhead map. Depth measures the distance from the
+        deepest defender to the furthest forward. Width measures the spread across the pitch.
+      </p>
+      <p>
+        Comparisons use the lower and upper thirds of the measurements from three full professional
+        matches.
+      </p>
+      <h3>Tracking accuracy</h3>
+      <p id="q"></p>
+      <p>
+        The four fine-tuned examples are the best of eight clips tested. Across all eight, from a
+        match it was not trained on, it finds 90% of the outfield players and shows the right block
+        94% of the time.
+      </p>
+      <p>
+        On 20 professional matches, always ones it had not seen, the network agrees with the data
+        provider’s label in 86% of frames. <a href="matches.html">Try it on full matches</a>.
+      </p>
+      <h3>About the clips</h3>
+      <p>
+        The clips come from a fixed camera that sees the whole pitch. A version for moving TV cameras
+        is used on <a href="index.html">Brazil–Norway</a>. Which team is defending comes from the
+        dataset’s event list. The player with the ball was marked by hand, and nobody is marked when
+        the ball is loose or hidden.
+      </p>
+      <p class="cr">
+        Video by Scott et al.,
+        <a href="https://github.com/AtomScott/SoccerTrack-v2">SoccerTrack v2</a> (<a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          >CC BY 4.0</a
+        >), cropped with graphics added. Trained on
+        <a href="https://github.com/SkillCorner/opendata">SkillCorner Open Data</a> (MIT). Built by
+        Henrik Træland, engineering and ICT student at NTNU.
+      </p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <script src="clips/index.js"></script>
+    <script src="read.js"></script>
+    <script src="viewer.js"></script>
   </body>
 </html>

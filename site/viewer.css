@@ -830,14 +830,6 @@ dialog button {
   padding-block: 18px;
   border-bottom: 1px solid var(--line);
 }
-#tour[aria-pressed="true"] {
-  background: var(--dark);
-  color: var(--paper);
-}
-#tour {
-  height: 38px;
-  font-size: 15px;
-}
 @media (min-width: 861px) {
   #pick {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1061,7 +1053,8 @@ dialog button {
 }
 .analysis { color: var(--ink); background: white; }
 .matchday .analysis h2 { padding: 0 20px; font-size: 16px; }
-#kit, .metrics dt { color: var(--quiet); font-size: 14px; }
+#kit { color: var(--quiet); font-size: 14px; }
+.metrics dt { color: var(--quiet); font-size: 13px; }
 #kit .icon { filter: drop-shadow(0 0 1px #59606c); }
 .metrics { border-color: var(--line); }
 .metrics div:first-child dd { color: var(--ink); }
@@ -1084,7 +1077,6 @@ dialog button {
 #more h2 { font-size: 18px; }
 #pick button { font-size: 14px; }
 #chap button { font-size: 14px; }
-#tour { border: 1px solid #c8cdd5; border-radius: 6px; padding-inline: 12px; }
 @media(max-width: 860px) {
   #clipname { display: none; }
   .index .intro { display: block; position: relative; margin: 16px 0 8px; }
@@ -1109,4 +1101,81 @@ dialog button {
   .video .metrics div:first-child { grid-column: 1 / -1; }
   .video .metrics dt { font-size: 11px; }
   .video .metrics dd { margin: 0; font-size: 13px; }
+}
+
+/* Choosing what to watch, and what the numbers mean */
+.index .intro { margin: 20px 0 12px; }
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+.switch::after {
+  content: "";
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  background: radial-gradient(circle at 9px 50%, white 6.5px, transparent 7px) #a4abb5;
+}
+.switch[aria-pressed="true"] { color: var(--ink); }
+.switch[aria-pressed="true"]::after { background: radial-gradient(circle at 21px 50%, white 6.5px, transparent 7px) var(--accent); }
+.listhead { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px; }
+.matchday .analysis .listhead h2 { padding: 0; }
+#more { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 20px; margin: 0 0 4px; }
+#more h2 { display: none; }
+#pick { margin: 0; gap: 10px; }
+#pick button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 5px;
+  font-size: 14px;
+  font-weight: 500;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#pick button:hover { background: #f6f7f9; }
+#pick .th { flex: none; width: 68px; margin: 0; border-radius: 4px; }
+#pick .th svg { display: none; }
+#pick button:hover .th, #pick [aria-current="true"] .th { outline: 0; }
+#pick button[aria-current="true"] { color: var(--accent); background: var(--selected); border-color: var(--accent); font-weight: 600; }
+.video .explain { padding: 12px 0 0; border: 0; }
+.numbers { margin: 14px 0 0; font-size: 13px; color: var(--quiet); }
+.numbers b { color: var(--ink); font-weight: 600; margin-right: 8px; }
+#tabs { margin-top: 6px; }
+#tabs button { gap: 2px; padding-block: 10px; }
+#tabs small { font-size: 12px; font-weight: 400; color: var(--quiet); }
+#tabs span { color: var(--ink); font-weight: 500; }
+#tabs [aria-pressed="true"] span { color: inherit; font-weight: 600; }
+.legend { display: flex; gap: 16px; margin: 0 0 0 auto; font-size: 13px; color: var(--quiet); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { width: 14px; height: 9px; border: 2.5px solid var(--c); border-radius: 50%; }
+.legend .shape { height: 10px; border: 1.5px solid #8f98a5; border-radius: 1px; background: #254982; }
+.legend svg { width: 15px; height: 12px; fill: white; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+@media (max-width: 1060px) {
+  #pick button { font-size: 13px; gap: 8px; align-self: stretch; white-space: normal; line-height: 1.2; }
+  #pick .th { width: 44px; }
+}
+@media (max-width: 860px) {
+  .matchday .analysis .listhead { padding: 4px 14px; }
+  .matchday .analysis .listhead h2 { display: block; font-size: 15px; }
+  #moments { border-top: 1px solid var(--line); }
+  #more h2 { display: block; font-size: 15px; margin: 0; }
+  #more .switch { grid-area: 1 / 2; }
+  #pick { grid-column: 1 / -1; gap: 8px; margin-top: 4px; }
+  .viewbar { flex-wrap: wrap; gap: 0 24px; }
+  .legend { width: 100%; margin: 0; padding: 7px 0; justify-content: space-between; gap: 8px; font-size: 12px; }
+}
+@media (max-width: 640px) {
+  .numbers b { display: block; }
+  #tabs small { font-size: 11px; white-space: normal; line-height: 1.25; }
+}
+@media (min-width: 861px) {
+  .video :is(.wrap, main, footer) { width: min(1180px, 100% - var(--gutter) * 2, max(940px, (100vh - 470px) * 2.18 + 343px)); }
 }

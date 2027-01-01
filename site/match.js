@@ -687,12 +687,28 @@ function play() {
     cam = null;
   }
   on = true;
+  rest = 0;
   prev = performance.now();
+}
+// Auto cycle: a moment that has played to the end is followed by the next one, once through the list.
+let cycle = !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  rest = 0;
+function ended() {
+  on = false;
+  if (cycle && following()) rest = 1.2;
+}
+const following = () => {
+  const keys = Object.keys(GAME).sort();
+  return keys[keys.indexOf(id) + 1];
+};
+function waiting(dt) {
+  if (rest > 0 && (rest -= dt) <= 0) open(following(), true);
 }
 let wasPlaying = false;
 function loop(ts) {
   const dt = Math.max(0, Math.min(ts - prev, 100)) / 1000;
   prev = ts;
+  waiting(dt);
   if (on && note) {
     hold -= dt;
     $("continue").style.setProperty("--done", 1 - Math.max(0, hold) / reading(note));
@@ -705,7 +721,7 @@ function loop(ts) {
       seen.add(n);
       hold = reading(n);
       show(n);
-    } else if (t >= (G.n - 1) / G.rate) on = false;
+    } else if (t >= (G.n - 1) / G.rate) ended();
   }
   if (!note && !document.hidden && (on || wasPlaying)) draw(dt || 0.016);
   wasPlaying = on;
@@ -747,7 +763,7 @@ function open(k, go) {
   S.order = "";
   clear();
   seen.clear();
-  t = 0;
+  t = rest = 0;
   on = false;
   size();
   rows = [];
@@ -771,7 +787,10 @@ function open(k, go) {
   }
   document
     .querySelectorAll("#moments button")
-    .forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === k));
+    .forEach((b) => {
+      b.setAttribute("aria-pressed", b.dataset.k === k);
+      if (b.dataset.k === k) $("moments").scrollLeft = b.offsetLeft - $("moments").offsetLeft - 14;
+    });
   draw();
   if (go) play();
 }
@@ -784,10 +803,7 @@ Object.keys(GAME)
     s.textContent = GAME[k].clock;
     b.title = GAME[k].title;
     b.append(s, GAME[k].title);
-    b.onclick = () => {
-      open(k, true);
-      b.scrollIntoView({ block: "nearest", inline: "nearest" });
-    };
+    b.onclick = () => open(k, true);
     $("moments").append(b);
   });
 $("play").onclick = F.onclick = () => {
@@ -798,6 +814,7 @@ $("play").onclick = F.onclick = () => {
 $("seek").oninput = (e) => {
   if (note) clear();
   on = false;
+  rest = 0;
   t = ((e.target.value / 1000) * (G.n - 1)) / G.rate;
   cam = null;
   said = 0;
@@ -822,8 +839,15 @@ addEventListener("keydown", (e) => {
 if ($("how"))
   $("how").onclick = () => {
     on = false;
+    rest = 0;
     $("dlg").showModal();
   };
+$("tour").setAttribute("aria-pressed", cycle);
+$("tour").onclick = () => {
+  cycle = !cycle;
+  rest = 0;
+  $("tour").setAttribute("aria-pressed", cycle);
+};
 const first = new URLSearchParams(location.search).get("s");
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
   open(

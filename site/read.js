@@ -454,9 +454,19 @@ function Tabs(keys, pick) {
       ball: "Goal side",
       space: "Control",
     }[k];
-    b.title = LENS[k].name;
+    const h = document.createElement("small");
+    h.textContent = {
+      block: "how high they defend",
+      behind: "last defender to goal",
+      length: "front to back",
+      width: "side to side",
+      gap: "between two at the back",
+      ball: "between ball and goal",
+      space: "of the space is theirs",
+    }[k];
+    b.title = "Show on the pitch: " + LENS[k].name.toLowerCase();
     v.textContent = "–";
-    b.append(v, s);
+    b.append(v, s, h);
     b.onclick = () => pick(k);
     box.append(b);
     B[k] = [b, v];

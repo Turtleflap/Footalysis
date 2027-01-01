@@ -43,7 +43,7 @@ if (V.requestVideoFrameCallback) { const f = (_, m) => { vt = m.mediaTime; V.req
 /* ---- the video is the clock; it stops at a note until the text is read, then plays on by itself ---- */
 loop = ts => {
   if (!film) return old.loop(ts);
-  const dt = Math.max(0, Math.min(ts - prev, 100))/1000, end = (G.n - 1)/G.rate; prev = ts;
+  const dt = Math.max(0, Math.min(ts - prev, 100))/1000, end = (G.n - 1)/G.rate; prev = ts; waiting(dt);
   if (!V.requestVideoFrameCallback) vt = V.currentTime; const speed = Number($("speed").value); if (V.playbackRate !== speed) V.playbackRate = speed;
   if (on && note) { hold -= dt; $("continue").style.setProperty("--done", 1 - Math.max(0, hold)/reading(note)); if (hold <= 0) play(); }
   const want = Math.min(t, (V.duration || 1e9) - .05), run = on && !note;
@@ -52,7 +52,7 @@ loop = ts => {
     else if (!V.seeking) {
       if (V.paused) V.play().catch(() => on = false);
       const o = t; t = clamp(vt, o, end); const n = lens === "block" && G.notes.find(q => q.t > o - .001 && q.t <= t && !seen.has(q));
-      if (n) { V.pause(); seen.add(n); hold = reading(n); show(n); } else if (t >= end - .04 || V.ended) { t = end; on = false; }
+      if (n) { V.pause(); seen.add(n); hold = reading(n); show(n); } else if (t >= end - .04 || V.ended) { t = end; ended(); }
     }
   } else { if (!V.paused) V.pause(); if (Math.abs(V.currentTime - want) > .05 && !V.seeking) V.currentTime = want; }
   const f = Math.round(vt*FPS), fresh = f !== shown && !V.seeking && V.readyState > 1; if (fresh) { shown = f; cut(); if (note) show(note); }
@@ -62,6 +62,7 @@ loop = ts => {
 /* ---- switch between the TV picture and the drawn pitch, and turn on the sound ---- */
 const bar = document.createElement("div"), B = ["TV picture", "3D pitch"].map((s, i) => { const b = document.createElement("button"); b.textContent = s; b.onclick = () => view(!i); bar.append(b); return b; }), snd = document.createElement("button");
 bar.className = "viewbar"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Choose picture"); player.before(bar);
+const key = document.createElement("p"); key.className = "legend"; key.innerHTML = '<span><i style="--c:#ffdf2b"></i>Brazil</span><span><i style="--c:#f35259"></i>Norway</span><span><i class="shape"></i>Defending team</span><span><svg viewBox="0 0 16 13" aria-hidden="true"><path d="M8 11.5 1.5 1.5h13Z"/></svg>Has the ball</span>'; bar.append(key);
 snd.id = "snd"; snd.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5ZM16 9.5l5 5m0-5-5 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5ZM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>`;
 const sound = () => { const s = V.muted ? "Turn the sound on" : "Turn the sound off"; snd.className = V.muted ? "" : "active"; snd.title = s; snd.setAttribute("aria-label", s); }; snd.onclick = () => { V.muted = !V.muted; sound(); }; sound(); $("expand").before(snd);
 function view(f) {

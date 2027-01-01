@@ -1,19 +1,18 @@
 <!doctype html>
-<html lang="en" class="index video">
+<html lang="en" class="index matchday">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Footalysis | Football video analysis</title>
+    <title>Footalysis | Brazil vs Norway</title>
     <meta
       name="description"
-      content="Watch defensive blocks change on match footage and a synchronised pitch map. Compare the back line, depth and width of the defending team."
+      content="Footalysis watches a football match and explains how the teams defend. Six moments from Brazil 1–2 Norway at the 2026 World Cup, on the TV picture and in 3D."
     />
-    <script>
-      if (new URLSearchParams(location.search).has("s")) location.replace("replay.html" + location.search + location.hash);
-    </script>
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="viewer.css" />
+    <link rel="stylesheet" href="tv.css" />
+    <meta name="robots" content="noindex" />
   </head>
   <body>
     <header class="mast">
@@ -27,8 +26,8 @@
           >Footalysis</a
         >
         <nav aria-label="Main">
-          <a href="index.html" aria-current="page">Video analysis</a>
-          <a href="replay.html">Brazil–Norway</a>
+          <a href="index.html" aria-current="page">Brazil–Norway</a>
+          <a href="video.html">Video analysis</a>
           <a href="matches.html">Full matches</a>
         </nav>
         <a
@@ -46,8 +45,11 @@
     <main>
       <div class="intro">
         <div>
-          <h1>Player tracking and defensive shape</h1>
-          <p>YOLO26 detects the players. A second model uses their positions to classify the defensive block.</p>
+          <h1>Brazil vs Norway</h1>
+          <p>
+            See how each team defends, drawn on the TV picture. Choose a moment, or let all six play.
+            <a href="analysis.mp4">Analysis video in Norwegian (4:43)</a>
+          </p>
         </div>
         <button class="outline" id="how" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
@@ -57,20 +59,17 @@
           How it works
         </button>
       </div>
-      <div class="viewbar" role="group" aria-label="Video layers">
-        <button id="film" aria-pressed="false">Original</button>
-        <button id="positions" aria-pressed="false">Player positions</button>
-        <button id="tactics" aria-pressed="true">Tactical view</button>
-        <span id="clipname"></span>
-      </div>
-      <section id="player" aria-label="Video and tactical analysis">
+      <section id="player" aria-label="Tactical replay">
         <div class="stage" id="stage">
-          <div class="scene" id="scene">
-            <video id="v" muted playsinline preload="auto" aria-label="Match footage"></video>
-            <svg id="g" aria-hidden="true"></svg>
-            <svg id="map" aria-hidden="true"></svg>
-          </div>
-          <p id="error" role="alert" hidden></p>
+          <svg
+            id="f"
+            role="img"
+            aria-label="Three-dimensional pitch showing player positions and the ball"
+          ></svg>
+          <p class="bug">
+            <span id="clock"></span><span class="t">BRA</span><span id="score"></span
+            ><span class="t">NOR</span>
+          </p>
         </div>
         <div class="ctl">
           <button id="play" aria-label="Play" title="Play (Space)">
@@ -97,16 +96,7 @@
             <option value="1.5">1.5×</option>
             <option value="2">2×</option>
           </select>
-          <button
-            id="overlay"
-            aria-label="Show tactical overlay"
-            aria-pressed="true"
-            title="Hide tactical overlay"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
-              <path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5" />
-            </svg>
-          </button>
+
           <button id="expand" aria-label="Full screen" title="Full screen (F)">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
               <path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" /></svg
@@ -115,102 +105,31 @@
             </svg>
           </button>
         </div>
-        <aside class="analysis" aria-label="Defensive shape">
-          <div class="plate">
-            <p id="kit">
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
-                <path
-                  d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3a4 4 0 0 1-8 0Z"
-                  fill="currentColor"
-                /></svg
-              ><span id="team"></span>
-            </p>
-            <h2 id="block" aria-live="polite"></h2>
+
+        <aside class="analysis">
+          <div class="listhead">
+            <h2>Key moments</h2>
+            <button id="tour" class="switch" aria-pressed="false" title="Play the next moment by itself">Auto cycle</button>
           </div>
-          <svg
-            id="radar"
-            viewBox="-56 -36 112 72"
-            role="img"
-            aria-label="Overhead view of tracked players and defensive line"
-          ></svg>
-          <p class="key">
-            <svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11 1 1h14Z" /></svg>Player with the ball
-          </p>
-          <dl class="metrics">
-            <div>
-              <dt>Line to goal</dt>
-              <dd id="distance">–</dd>
-            </div>
-            <div>
-              <dt>Blue players</dt>
-              <dd id="blueCount">–</dd>
-            </div>
-            <div>
-              <dt>White players</dt>
-              <dd id="whiteCount">–</dd>
-            </div>
-          </dl>
+          <div id="moments" role="group" aria-label="Choose a moment"></div>
         </aside>
-      </section>
-      <div id="tabs" role="group" aria-label="Choose a tactical measurement"></div>
-      <div class="explain">
-        <p id="txt" aria-live="polite"></p>
-        <button id="tour" class="outline" aria-pressed="false">Auto cycle</button>
-      </div>
-      <nav class="phases" aria-label="Jump to phase"><ol id="chap"></ol></nav>
-      <section id="more" hidden>
-        <h2>Match clips</h2>
-        <div id="pick"></div>
-      </section>
-      <p class="method">The map counts tracked outfield players. The overlays use precomputed detections at 5 frames per second. Pitch markings convert image coordinates to metres. Shirt colour separates the teams. The player with the ball was marked by hand from the video. <a href="matches.html#results">Results</a></p>
-      <a class="match" href="replay.html"
-        ><svg viewBox="-54 -35.5 72 71" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <path fill="#203043" d="M-54-35.5h72v71h-72z" />
-          <path
-            fill="none"
-            stroke="#fff"
-            stroke-opacity=".75"
-            stroke-width=".4"
-            d="M18-34H-52.5V34H18M0-34V34M-52.5-20.2H-36V20.2H-52.5M-52.5-9.2H-47V9.2H-52.5M9.2 0A9.2 9.2 0 1 1-9.2 0A9.2 9.2 0 1 1 9.2 0"
-          />
-          <polygon
-            points="-24.3,-10.8 -22.5,-28.3 -15.3,-21.2 0.9,-3.9 -4.2,5 -14.4,16.5 -22.5,16.4 -23.6,3.2"
-            fill="#8cbaff"
-            fill-opacity=".55"
-            stroke="#fff"
-            stroke-width=".4"
-          />
-          <g fill="#eb323e" stroke="#14232b" stroke-width=".4">
-            <circle cx="-11.5" cy="-27.6" r="1.7" />
-            <circle cx="-8.4" cy="-9.7" r="1.7" />
-            <circle cx="-11.7" cy="18.9" r="1.7" />
-            <circle cx="-3" cy="22.8" r="1.7" />
-            <circle cx="-19.4" cy="0.9" r="1.7" />
-            <circle cx="-3.7" cy="2.7" r="1.7" />
-            <circle cx="-15.4" cy="9" r="1.7" />
-            <circle cx="-21.1" cy="-32.4" r="1.7" />
-          </g>
-          <g fill="#ffde28" stroke="#14232b" stroke-width=".4">
-            <circle cx="-13.9" cy="4" r="1.7" />
-            <circle cx="-22.5" cy="-28.3" r="1.7" />
-            <circle cx="-4.2" cy="5" r="1.7" />
-            <circle cx="-15" cy="-9.6" r="1.7" />
-            <circle cx="-14.4" cy="16.5" r="1.7" />
-            <circle cx="-15.3" cy="-21.2" r="1.7" />
-            <circle cx="-24.3" cy="-10.8" r="1.7" />
-            <circle cx="-23.6" cy="3.2" r="1.7" />
-            <circle cx="0.9" cy="-3.9" r="1.7" />
-            <circle cx="-22.5" cy="16.4" r="1.7" />
-          </g>
-        </svg>
-        <div>
-          <p>World Cup 2026</p>
-          <h2>Brazil vs Norway</h2>
-          <p>Six moments on the TV picture, with tactical notes at each turning point.</p>
+        <div class="read" id="read">
+          <div class="num">
+            <span id="lab"></span>
+            <h2 id="val"></h2>
+          </div>
+          <p id="txt" aria-live="polite"></p>
+          <button id="continue" hidden>Continue →</button>
         </div>
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
-          <path d="M4 12H20M13 5L20 12L13 19" /></svg
-      ></a>
+      </section>
+      <p class="numbers"><b>The defending team in numbers</b> Choose one to see it on the pitch</p>
+      <div id="tabs" role="group" aria-label="Choose a tactical measurement"></div>
+      <p class="source">
+        Only players visible in the broadcast are shown. The white arrow marks the player with the
+        ball, set by hand from the broadcast. The ball position is approximate. The replay stops at
+        each note in the team shape view and plays on by itself. The same model also reads
+        <a href="video.html">video from a fixed camera</a> and <a href="matches.html">full matches</a>.
+      </p>
     </main>
     <footer>
       Footalysis by Henrik Træland
@@ -223,54 +142,36 @@
     <dialog id="dlg" aria-labelledby="dt">
       <h2 id="dt">How it works</h2>
       <ol>
+        <li>YOLO26 finds the players in the picture.</li>
         <li>
-          YOLO26 detects players five times a second. The clips use a version fine-tuned on six
-          university matches.
+          The painted lines on the pitch turn pixels into metres. A TV camera moves and zooms, so this
+          is done again and again through the clip.
         </li>
-        <li>The painted lines on the pitch turn pixels into metres.</li>
         <li>Shirt colour splits the teams.</li>
-        <li>A neural network classifies the defensive block using the ten outfield players.</li>
+        <li>A small neural network reads the shape of the defending team: high, mid or low block.</li>
       </ol>
       <p>
-        Choose a measurement to draw it on the film. Auto cycle changes the view every eight seconds.
-        The yellow line marks the back line on the overhead map. Depth measures the distance from the
-        deepest defender to the furthest forward. Width measures the spread across the pitch.
+        What counts as “a lot” or “a little” comes from three full professional matches. A lot means
+        more than in two out of three moments there.
       </p>
+      <h3>How good is it?</h3>
       <p>
-        Comparisons use the lower and upper thirds of the measurements from three full professional
-        matches.
+        On 20 professional matches it had not seen, the network agrees with the data provider’s label
+        in 86% of frames. On <a href="video.html">video from a fixed camera</a> it finds 90% of the
+        outfield players and shows the right block 94% of the time.
       </p>
-      <h3>Tracking accuracy</h3>
-      <p id="q"></p>
+      <h3>About this match</h3>
       <p>
-        The four fine-tuned examples are the best of eight clips tested. Across all eight, from a
-        match it was not trained on, it finds 90% of the outfield players and shows the right block
-        94% of the time.
-      </p>
-      <p>
-        On 20 professional matches, always ones it had not seen, the network agrees with the data
-        provider’s label in 86% of frames. <a href="matches.html">Try it on full matches</a>.
-      </p>
-      <h3>About the clips</h3>
-      <p>
-        The clips come from a fixed camera that sees the whole pitch. A version for moving TV cameras
-        is used on <a href="replay.html">Brazil–Norway</a>. Which team is defending comes from the
-        dataset’s event list. The player with the ball was marked by hand, and nobody is marked when
-        the ball is loose or hidden.
-      </p>
-      <p class="cr">
-        Video by Scott et al.,
-        <a href="https://github.com/AtomScott/SoccerTrack-v2">SoccerTrack v2</a> (<a
-          href="https://creativecommons.org/licenses/by/4.0/"
-          >CC BY 4.0</a
-        >), cropped with graphics added. Trained on
-        <a href="https://github.com/SkillCorner/opendata">SkillCorner Open Data</a> (MIT). Built by
-        Henrik Træland, engineering and ICT student at NTNU.
+        The positions are measured from the TV picture and haven’t been compared with tracking data
+        for the match. The notes were written by hand after watching the moments. The footage belongs
+        to FIFA and its broadcasters. This page is private.
       </p>
       <form method="dialog"><button>Close</button></form>
     </dialog>
-    <script src="clips/index.js"></script>
+    <script src="data/brazil-norway.js"></script>
     <script src="read.js"></script>
-    <script src="viewer.js"></script>
+    <script src="match.js"></script>
+    <script src="tv/cam.js"></script>
+    <script src="tv.js"></script>
   </body>
 </html>
