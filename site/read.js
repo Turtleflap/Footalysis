@@ -460,7 +460,7 @@ function Tabs(keys, pick) {
       behind: "last defender to goal",
       length: "front to back",
       width: "side to side",
-      gap: "between two at the back",
+      gap: "in the back line",
       ball: "between ball and goal",
       space: "of the space is theirs",
     }[k];

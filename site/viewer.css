@@ -1045,7 +1045,7 @@ dialog button {
 .index .intro h1 { font-size: clamp(22px, 2.25vw, 29px); letter-spacing: -.035em; }
 .index .intro p { margin-top: 6px; max-width: none; font-size: 14px; }
 .index .outline { height: 36px; font-size: 13px; padding-inline: 12px; }
-#player:not(:fullscreen, .expanded), #tabs {
+#player:not(:fullscreen, .expanded) {
   background: white;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -1145,10 +1145,12 @@ dialog button {
 #pick .th svg { display: none; }
 #pick button:hover .th, #pick [aria-current="true"] .th { outline: 0; }
 #pick button[aria-current="true"] { color: var(--accent); background: var(--selected); border-color: var(--accent); font-weight: 600; }
-.video .explain { padding: 12px 0 0; border: 0; }
-.numbers { margin: 14px 0 0; font-size: 13px; color: var(--quiet); }
+.video .explain { grid-column: 1 / -1; padding: 14px 20px; border: 0; border-top: 1px solid var(--line); color: var(--ink); }
+.figures { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--line); color: var(--ink); }
+:is(#player:fullscreen, #player.expanded) :is(.figures, .explain) { display: none; }
+.numbers { margin: 0; padding: 12px 20px 0; font-size: 13px; color: var(--quiet); }
 .numbers b { color: var(--ink); font-weight: 600; margin-right: 8px; }
-#tabs { margin-top: 6px; }
+#tabs { margin-top: 8px; border-width: 1px 0 0; }
 #tabs button { gap: 2px; padding-block: 10px; }
 #tabs small { font-size: 12px; font-weight: 400; color: var(--quiet); }
 #tabs span { color: var(--ink); font-weight: 500; }
@@ -1176,6 +1178,59 @@ dialog button {
   .numbers b { display: block; }
   #tabs small { font-size: 11px; white-space: normal; line-height: 1.25; }
 }
-@media (min-width: 861px) {
-  .video :is(.wrap, main, footer) { width: min(1180px, 100% - var(--gutter) * 2, max(940px, (100vh - 470px) * 2.18 + 343px)); }
+
+/* Wide screens: the picture takes the height that is left, and everything else sits beside it */
+@media (min-width: 1180px) {
+  .index { --picture: calc((100vh - 283px) * 1.7778); --side: clamp(320px, 100% - var(--picture), 440px); --gutter: 24px; }
+  .index.video { --picture: calc((100vh - 339px) * 2); }
+  .index .mast .wrap { min-height: 52px; }
+  .index :is(.wrap, main, footer) { width: min(100% - 48px, var(--picture) + 440px); }
+  .index main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 20px; }
+  .index main > * { grid-column: 1 / -1; min-width: 0; }
+  .index main :is(.intro, .intro div) { display: contents; }
+  .index .lead { display: none; }
+  .index .intro h1 { grid-area: 1 / 1; align-self: center; font-size: 22px; white-space: nowrap; }
+  .index .viewbar { grid-area: 1 / 2; height: 48px; }
+  .index .viewbar button { padding: 13px 0 11px; }
+  .index .intro p { grid-area: 1 / 3; align-self: center; margin: 0; white-space: nowrap; }
+  .index #how { grid-area: 1 / 4; align-self: center; height: 32px; }
+  .index #more { grid-row: 2; margin: 0 0 8px; }
+  .index #pick button { padding: 4px 10px 4px 4px; }
+  .index #pick .th { width: 74px; }
+  .index #player:not(:fullscreen, .expanded) { grid-template-columns: minmax(0, 1fr) var(--side); border-radius: 10px; }
+  .index #player:not(:fullscreen, .expanded) .stage { aspect-ratio: 16 / 9; grid-area: stage; min-height: 0; align-self: start; }
+  .index.video #player:not(:fullscreen, .expanded) .stage { aspect-ratio: 2; }
+  .index #player:not(:fullscreen, .expanded) .ctl { grid-area: ctl; min-height: 52px; }
+  .index #player:not(:fullscreen, .expanded) .analysis { grid-area: list; }
+  .index #player:not(:fullscreen, .expanded) :is(#read, .explain) { grid-area: text; }
+  .index #player:not(:fullscreen, .expanded) .figures { grid-area: figures; }
+  .index #player:not(:fullscreen, .expanded) { grid-template-areas: "stage list" "stage text" "ctl text" "figures figures"; grid-template-rows: auto 1fr auto auto; }
+  .matchday .analysis { padding: 0; gap: 0; }
+  .matchday .analysis .listhead { padding: 5px 16px; }
+  #moments { grid-template-rows: none; grid-auto-rows: 36px; }
+  #moments button { min-height: 0; padding-inline: 16px; }
+  #read { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px; overflow-y: auto; min-height: 0; }
+  #player:not(:fullscreen, .expanded) #read .num { max-width: none; min-width: 0; }
+  #player:not(:fullscreen, .expanded) #read #val { font-size: 19px; }
+  #continue { margin: 4px 0 0; padding: 7px 16px; }
+  .video #player:not(:fullscreen, .expanded) .analysis { padding: 14px 16px; gap: 8px; justify-content: flex-start; }
+  .video #player:not(:fullscreen, .expanded) #block { font-size: 24px; }
+  .video #player:not(:fullscreen, .expanded) #radar { max-height: clamp(110px, 100vh - 590px, 260px); }
+  .video #player:not(:fullscreen, .expanded) .metrics { padding-top: 8px; }
+  .video #player:not(:fullscreen, .expanded) .metrics dd { font-size: 18px; margin: 0; }
+  .video .explain { padding: 12px 16px; align-items: flex-start; }
+}
+@media (min-width: 1340px) and (min-height: 700px) {
+  .index { --picture: calc((100vh - 166px) * 1.7778); }
+  .index.video { --picture: calc((100vh - 222px) * 2); }
+  .index #player:not(:fullscreen, .expanded) { grid-template-areas: "stage list" "stage figures" "stage text" "ctl text"; grid-template-rows: auto auto 1fr auto; }
+  .figures { border-bottom: 1px solid var(--line); }
+  .video .explain { border-top: 0; }
+  .figures .numbers { padding: 8px 16px 0; }
+  .figures #tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 6px; }
+  .figures #tabs button { padding: 7px 4px; gap: 0; }
+  .figures #tabs button:nth-child(-n + 3) { border-bottom: 1px solid var(--line); }
+  .figures #tabs b { font-size: 18px; }
+  .figures #tabs small { font-size: 11px; white-space: normal; line-height: 1.2; }
+  .video #player:not(:fullscreen, .expanded) .metrics { display: none; }
 }

@@ -44,7 +44,7 @@
       <div class="intro">
         <div>
           <h1>Player tracking and defensive shape</h1>
-          <p>YOLO26 finds the players, and a second model reads the defensive block. Choose a clip, or let all four play.</p>
+          <p class="lead">YOLO26 finds the players, and a second model reads the defensive block. Choose a clip, or let all four play.</p>
         </div>
         <button class="outline" id="how" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
@@ -153,12 +153,14 @@
             </div>
           </dl>
         </aside>
+        <div class="explain">
+          <p id="txt" aria-live="polite"></p>
+        </div>
+        <div class="figures">
+          <p class="numbers"><b>Defence in numbers</b> Choose one to show it</p>
+          <div id="tabs" role="group" aria-label="Choose a tactical measurement"></div>
+        </div>
       </section>
-      <div class="explain">
-        <p id="txt" aria-live="polite"></p>
-      </div>
-      <p class="numbers"><b>The defending team in numbers</b> Choose one to see it on the pitch</p>
-      <div id="tabs" role="group" aria-label="Choose a tactical measurement"></div>
       <nav class="phases" aria-label="Jump to phase"><ol id="chap"></ol></nav>
       <p class="method">The map counts tracked outfield players. The overlays use precomputed detections at 5 frames per second. Pitch markings convert image coordinates to metres. Shirt colour separates the teams. The player with the ball was marked by hand from the video. <a href="matches.html#results">Results</a></p>
       <a class="match" href="index.html"
