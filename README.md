@@ -61,6 +61,7 @@ The tactics model lives in `data.py`, `net.py` and `export.py`. Get its data wit
 
 - The video clips need one fixed camera that sees the whole pitch. Moving TV cameras are handled in `tv/`, which is still experimental: it only measures the players the camera sees, and on the Brazil–Norway page the ball's position is approximate.
 - Who has the ball comes from the dataset's event list, not from the video.
+- The model must be told when play is settled. Counter-attacks, set pieces and loose balls are left out using the label in the data.
 - "Right" for the 86% means agreeing with SkillCorner's definition, where the block follows the attacking phase one to one.
 
 ## Credits

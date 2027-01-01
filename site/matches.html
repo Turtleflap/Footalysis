@@ -50,7 +50,7 @@
       </section>
 
       <nav class="local" aria-label="On this page">
-        <a href="#report">Match report</a><a href="#accuracy">Accuracy</a><a href="#limits">Limits</a>
+        <a href="#results">Results</a><a href="#report">Match report</a>
       </nav>
       <section class="desk" aria-label="Match replay">
         <div class="stage">
@@ -92,61 +92,72 @@
         </aside>
       </section>
 
+      <section id="results">
+        <h2>Results</h2>
+        <p class="lead">Measured on matches the models had not seen during training.</p>
+        <ul class="stats">
+          <li>
+            <b id="acc">86%</b>
+            <h3>Same block as SkillCorner’s label</h3>
+            <p id="acctext">High, mid or low. 96,729 frames from 20 professional matches.</p>
+          </li>
+          <li>
+            <b>94%</b>
+            <h3>Right block from video</h3>
+            <p>Same block as with the dataset’s own positions. Eight half-minute clips.</p>
+          </li>
+          <li>
+            <b>90%</b>
+            <h3>Outfield players found in video</h3>
+            <p>98% of the players it reports are right, team included.</p>
+          </li>
+          <li>
+            <b>1.0 m</b>
+            <h3>Typical position error</h3>
+            <p>The median distance from the dataset’s own positions.</p>
+          </li>
+        </ul>
+        <div class="two">
+          <div>
+            <h3>What 86% means</h3>
+            <dl class="compare">
+              <div><dt>Footalysis</dt><dd><i id="barnet"></i></dd><dd id="net"></dd></div>
+              <div><dt>Team height alone</dt><dd><i id="barrule"></i></dd><dd id="rule"></dd></div>
+              <div><dt>Always “mid block”</dt><dd><i style="width: 51%"></i></dd><dd>51%</dd></div>
+            </dl>
+            <p>
+              SkillCorner supplied the match data and labels every spell of settled defending. Its
+              label is the reference here. With only the players a TV camera shows, the network still
+              reaches <span id="tvacc"></span>.
+            </p>
+            <details>
+              <summary>Show the numbers</summary>
+              <table id="tab"></table>
+              <p>
+                Error is the standard deviation in each direction, drawn separately for every player
+                and frame.
+              </p>
+            </details>
+          </div>
+          <figure>
+            <figcaption>Agreement when the positions are wrong</figcaption>
+            <svg
+              id="chart"
+              viewBox="0 0 460 280"
+              role="img"
+              aria-label="Line chart. Trained on messy positions falls slower than trained on clean positions as error grows."
+            ></svg>
+            <p>
+              Players tracked from video are often a metre or more off. Training on deliberately messy
+              positions makes the network hold up better.
+            </p>
+          </figure>
+        </div>
+      </section>
+
       <section id="report">
         <h2>Match report</h2>
         <div id="teams" class="teams"></div>
-      </section>
-
-      <section id="accuracy" class="two">
-        <div>
-          <h2>It agrees with SkillCorner’s label in <span id="acc"></span> of frames</h2>
-          <p id="acctext"></p>
-          <p>
-            Tracking players from video gives errors of a few metres, so I tested how much error the
-            reading survives. Training on deliberately messy positions costs almost nothing on clean
-            data and holds up better when positions are wrong.
-          </p>
-          <details>
-            <summary>Show the numbers</summary>
-            <table id="tab"></table>
-            <p>
-              Error is the standard deviation in each direction, drawn separately for every player and
-              frame.
-            </p>
-          </details>
-        </div>
-        <figure>
-          <figcaption>Agreement with the label, by position error</figcaption>
-          <svg
-            id="chart"
-            viewBox="0 0 460 280"
-            role="img"
-            aria-label="Line chart. Trained on messy positions falls slower than trained on clean positions as error grows."
-          ></svg>
-        </figure>
-      </section>
-
-      <section id="limits">
-        <h2>What it can’t do yet</h2>
-        <ul>
-          <li>
-            <b>The matches here start from tracking data.</b> The
-            <a href="index.html">video page</a> runs the same model on video.
-          </li>
-          <li>
-            <b>It must be told when play is settled.</b> Counter-attacks, set pieces and loose balls
-            are left out using the label in the data.
-          </li>
-          <li>
-            <b>“Right” means agreeing with one provider.</b> In SkillCorner’s data the block always
-            follows the attacking phase, so another provider could draw the lines elsewhere.
-          </li>
-          <li>
-            <b>A simple rule gets close.</b> Average team height alone reaches
-            <span id="rule"></span>. The network adds the rest, and it still works when players are
-            missing.
-          </li>
-        </ul>
       </section>
     </main>
     <footer>

@@ -159,7 +159,7 @@
         <h2>Match clips</h2>
         <div id="pick"></div>
       </section>
-      <p class="method">The map counts tracked outfield players. The overlays use precomputed detections at 5 frames per second. Pitch markings convert image coordinates to metres. Shirt colour separates the teams. <a href="matches.html#accuracy">Model accuracy</a></p>
+      <p class="method">The map counts tracked outfield players. The overlays use precomputed detections at 5 frames per second. Pitch markings convert image coordinates to metres. Shirt colour separates the teams. <a href="matches.html#results">Results</a></p>
       <a class="match" href="replay.html"
         ><svg viewBox="-54 -35.5 72 71" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <path fill="#203043" d="M-54-35.5h72v71h-72z" />
@@ -211,8 +211,8 @@
     </main>
     <footer>
       Footalysis by Henrik Træland
-      <a href="matches.html#accuracy"
-        >Model accuracy
+      <a href="matches.html#results"
+        >Results
         <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
           <path d="M4 12H20M13 5L20 12L13 19" /></svg
       ></a>
@@ -248,12 +248,11 @@
         On 20 professional matches, always ones it had not seen, the network agrees with the data
         provider’s label in 86% of frames. <a href="matches.html">Try it on full matches</a>.
       </p>
-      <h3>Limitations</h3>
+      <h3>About the clips</h3>
       <p>
         The clips come from a fixed camera that sees the whole pitch. A version for moving TV cameras
-        is used on <a href="replay.html">Brazil–Norway</a>, but it hasn’t been checked against tracking
-        data yet. In the clips, who has the ball comes from the dataset’s event list, not from the
-        video.
+        is used on <a href="replay.html">Brazil–Norway</a>. Which team is defending comes from the
+        dataset’s event list.
       </p>
       <p class="cr">
         Video by Scott et al.,

@@ -438,10 +438,11 @@ if (typeof window !== "undefined" && window.document) {
         el("title", {}, p).textContent = `${l1} ${l2}, ${v} m error: ${(100 * m[k][i]).toFixed(1)}%`;
       });
     }
-    $("acc").textContent = pct(m.acc);
-    $("rule").textContent = pct(m.rule.acc);
+    $("acc").textContent = $("net").textContent = $("barnet").style.width = pct(m.acc);
+    $("rule").textContent = $("barrule").style.width = pct(m.rule.acc);
+    $("tvacc").textContent = pct(m.tv.acc);
     $("acctext").textContent =
-      `Tested on ${m.n.toLocaleString("en-GB")} frames from 20 matches, always on matches the network had not seen. With only the players visible in the TV picture it still reaches ${pct(m.tv.acc)}.`;
+      `High, mid or low. ${m.n.toLocaleString("en-GB")} frames from 20 professional matches.`;
     $("tab").innerHTML =
       "<tr><th>Position error</th><th>Clean training</th><th>Messy training</th></tr>" +
       xs
