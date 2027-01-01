@@ -92,6 +92,22 @@ video,
   display: block;
   overflow: visible;
 }
+.key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.key svg {
+  width: 14px;
+  flex: none;
+  fill: #ff7a2f;
+}
+.holder {
+  transition: opacity 0.15s;
+}
 .metrics {
   display: flex;
   margin: 0;
@@ -749,12 +765,13 @@ dialog button {
   font-size: 16px;
   padding: 10px 18px;
   border-radius: 6px;
-  background: var(--dark);
+  background: linear-gradient(#1261d5, #1261d5) 0 0 / calc(var(--done, 0) * 100%) 100% no-repeat
+    var(--dark);
   margin-left: auto;
   color: white;
 }
 #continue:hover {
-  background: #344051;
+  background-color: #344051;
 }
 #tabs {
   margin: 24px 0 0;

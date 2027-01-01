@@ -8,7 +8,7 @@
 
 Open `site/index.html` in a modern browser. The site uses local scripts, data and four video clips. Keep the folder together. No build or internet connection is required. Netlify uses the same `site` directory.
 
-- **Brazil–Norway** opens the reconstructed match. Choose a moment, then a measurement. Team shape pauses at the annotated plays. Select Continue to resume.
+- **Brazil–Norway** opens the reconstructed match. Choose a moment, then a measurement. Team shape stops at the annotated plays, long enough to read the note, and then plays on. Select Continue to skip ahead, or pause to stay.
 - **Video analysis** pairs the match footage with a synchronised pitch diagram. Original, Player positions and Tactical view switch layers without seeking. Optional Auto cycle changes the measurement every eight seconds. Choose a measurement to keep it on screen. The layers control hides or shows the video graphics.
 - In either replay, press Space to play or pause, the arrow keys to seek one second, or F to switch full screen. The speed menu goes from 0.25× to 2×. Reduced motion disables automatic playback.
 - **Full matches** lets you move defenders and compare the model’s classification with the provider’s label.

@@ -28,7 +28,8 @@ let G,
   rows = [],
   path1 = [],
   path2 = [],
-  said = 0;
+  said = 0,
+  hold = 0;
 
 /* ---- the camera: it looks down at a point on the grass from the near side ---- */
 function px(x, y, z = 0) {
@@ -276,6 +277,23 @@ function pose(f, p, run, hot, cold) {
 }
 
 /* ---- where everyone is now ---- */
+// Positions are measured five times a second. Smooth the measuring noise, then join the points
+// with curves, so that nobody changes speed in jumps.
+function smoothTrack(p) {
+  const n = p.length / 2,
+    K = [6, 4, 1],
+    at = (i, k) => p[2 * clamp(i, 0, n - 1) + k] / 10;
+  return Array.from({ length: n }, (_, i) =>
+    [0, 1].map((k) => K.reduce((s, w, d) => s + (d ? w * (at(i - d, k) + at(i + d, k)) : w * at(i, k)), 0) / 16),
+  );
+}
+function curve(a, b, c, d, w) {
+  // Catmull-Rom between b and c: position and change per sample
+  const u = c - a,
+    v = 2 * a - 5 * b + 4 * c - d,
+    z = 3 * b - a - 3 * c + d;
+  return [b + 0.5 * w * (u + w * (v + w * z)), 0.5 * (u + w * (2 * v + 3 * w * z))];
+}
 function now() {
   const s = clamp(t * G.rate, 0, G.n - 1),
     i = s | 0,
@@ -288,9 +306,10 @@ function now() {
       N = q.p.length / 2;
     q.on = k >= 0 && k < N;
     if (!q.on) continue;
-    const m = Math.min(k + 1, N - 1);
-    q.at = [mixin(q.p[2 * k], q.p[2 * m], w) / 10, mixin(q.p[2 * k + 1], q.p[2 * m + 1], w) / 10];
-    q.v = (Math.hypot(q.p[2 * m] - q.p[2 * k], q.p[2 * m + 1] - q.p[2 * k + 1]) / 10) * G.rate;
+    const near = [-1, 0, 1, 2].map((d) => q.s[clamp(k + d, 0, N - 1)]),
+      [x, y] = [0, 1].map((a) => curve(...near.map((p) => p[a]), w));
+    q.at = [x[0], y[0]];
+    q.v = Math.hypot(x[1], y[1]) * G.rate;
     // Fade only when a track starts or ends inside the sequence.
     const enter = q.i === 0 ? Infinity : k + w;
     const leave = q.i + N >= G.n ? Infinity : N - k - w;
@@ -519,7 +538,8 @@ function words(N, m, c, dt) {
   );
 }
 
-/* ---- freeze and explain ---- */
+/* ---- freeze and explain, long enough to read, then play on ---- */
+const reading = (n) => clamp(1.5 + `${n.h} ${n.p}`.split(/\s+/).length * 0.24, 6, 13);
 let BOX = [];
 function label(spots, s, bg, fg, size) {
   // tries each spot and keeps the one that covers least
@@ -562,7 +582,6 @@ function label(spots, s, bg, fg, size) {
 }
 function show(n) {
   note = n;
-  on = false;
   t = n.t;
   cam = goalCam();
   L.note.innerHTML = "";
@@ -673,12 +692,17 @@ let wasPlaying = false;
 function loop(ts) {
   const dt = Math.max(0, Math.min(ts - prev, 100)) / 1000;
   prev = ts;
-  if (on) {
+  if (on && note) {
+    hold -= dt;
+    $("continue").style.setProperty("--done", 1 - Math.max(0, hold) / reading(note));
+    if (hold <= 0) play();
+  } else if (on) {
     const o = t;
     t = Math.min(t + dt * Number($("speed").value), (G.n - 1) / G.rate);
     const n = lens === "block" && G.notes.find((q) => q.t > o - 0.001 && q.t <= t && !seen.has(q));
     if (n) {
       seen.add(n);
+      hold = reading(n);
       show(n);
     } else if (t >= (G.n - 1) / G.rate) on = false;
   }
@@ -715,6 +739,7 @@ function open(k, go) {
   L.men.innerHTML = L.feet.innerHTML = "";
   G.tracks.forEach((q, n) => {
     q.f = figure(q.t);
+    q.s ||= smoothTrack(q.p);
     q.f.e.dataset.n = n;
     q.phase = n;
   });
