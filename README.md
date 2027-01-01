@@ -2,18 +2,24 @@
 
 **See how a football team defends.** Footalysis detects players in a match video, maps them onto the pitch and measures the defending team: its shape, the space behind it, the gaps in the back line and who controls which part of the grass. Each number is drawn on the pitch and explained in one plain sentence.
 
-**Live demo:** https://footalysis.netlify.app
+**Site (private, needs a Netlify login):** https://footalysis.netlify.app
 
 ![Footalysis on match video: the defending team in a mid block, 42 metres from its own goal, with the ball carrier marked](readme.jpg)
 
 ## Presenting locally
 
-Open `site/index.html` in a modern browser. The site uses local scripts, data and four video clips. Keep the folder together. No build or internet connection is required. Netlify uses the same `site` directory.
+Open `site/index.html` in a modern browser. The site uses local scripts, data and the video clips. Keep the folder together. No build or internet connection is required. Netlify uses the same `site` directory.
 
-- **Brazil–Norway** opens the reconstructed match. Choose a moment, then a measurement. Team shape stops at the annotated plays, long enough to read the note, and then plays on. Select Continue to skip ahead, or pause to stay.
+- **Brazil–Norway** opens the match on the TV picture, or on a 3D pitch. Choose a moment, then a measurement. Team shape stops at the annotated plays, long enough to read the note, and then plays on. Select Continue to skip ahead, or pause to stay.
 - **Video analysis** pairs the match footage with a synchronised pitch diagram. Original, Player positions and Tactical view switch layers without seeking. Optional Auto cycle changes the measurement every eight seconds. Choose a measurement to keep it on screen. The layers control hides or shows the video graphics.
 - In either replay, press Space to play or pause, the arrow keys to seek one second, or F to switch full screen. The speed menu goes from 0.25× to 2×. Reduced motion disables automatic playback.
 - **Full matches** lets you move defenders and compare the model’s classification with the provider’s label.
+
+## Keep this private
+
+The Brazil–Norway page shows the TV picture under the graphics, and `site/analysis.mp4` is an analysis video in Norwegian. The footage belongs to FIFA and its broadcasters, so this repository and the Netlify site must stay private. To open either one again, first take out `site/tv/`, `site/analysis.mp4` and `analysis-video/pictures/`, also from the history.
+
+[`analysis-video/`](analysis-video) has the code and the measured positions behind the video. The fine-tuned detector is in `weights/players.pt`.
 
 ## Results
 

@@ -1,5 +1,6 @@
 data/
 !site/data/
+!analysis-video/data/
 out/
 runs/
 logs/
@@ -7,10 +8,14 @@ work/
 privat/
 __pycache__/
 *.pt
+!weights/players.pt
 *.npz
 *.jsonl
 .DS_Store
-# match video never goes in the repository, only the clips on the site
+# the full match recording never goes in the repository
 *.mp4
 *.mkv
 !site/clips/*.mp4
+!site/tv/*.mp4
+!site/analysis.mp4
+analysis-video/clips/

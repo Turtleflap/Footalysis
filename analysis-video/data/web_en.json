@@ -1,0 +1,385 @@
+{
+ "1": {
+  "title": "Brazil’s compact mid block",
+  "clock": "19:10",
+  "score": "0–0",
+  "span": [
+   0,
+   31.8
+  ],
+  "names": {
+   "Bakre ledd": "Back line",
+   "Midtbaneledd": "Midfield line",
+   "Første pressledd": "First line of press",
+   "Nusa": "Nusa"
+  },
+  "say": [
+   [
+    0,
+    "Brazil drop off and let Norway have the ball in front of them."
+   ],
+   [
+    8.05,
+    "Norway work it forward on the right. Brazil slide the whole team across."
+   ],
+   [
+    14.05,
+    "The block gets shorter and narrower, so there is little room between the lines."
+   ],
+   [
+    19.5,
+    "The back line is now within 25 metres of goal. The model switches to low block."
+   ],
+   [
+    24.5,
+    "Norway move the ball around the block but not through it."
+   ],
+   [
+    28.05,
+    "Norway play it back, and Brazil step up again."
+   ]
+  ],
+  "notes": {
+   "8.0": [
+    "A 4-4-2 mid block",
+    "Two banks of four, with {0} metres between them, and two up front. Haaland and Nusa look for space in that gap."
+   ],
+   "28.0": [
+    "The far side is still open",
+    "Møller Wolfe is {0} metres from the nearest Brazilian in the picture. The answer to a block this narrow is a quick switch."
+   ],
+   "14.0": [
+    "The whole block slides across",
+    "Brazil move towards the ball, and Rayan comes inside to pick up Berg. That leaves Møller Wolfe {0} metres from the nearest Brazilian."
+   ]
+  }
+ },
+ "3": {
+  "title": "Underlap, cross, goal",
+  "clock": "78:34",
+  "score": "0–0",
+  "span": [
+   1.4,
+   27.0
+  ],
+  "names": {
+   "Høyreback": "Right back"
+  },
+  "say": [
+   [
+    0,
+    "Norway build against a Brazilian mid block."
+   ],
+   [
+    5.5,
+    "They move the ball from side to side. Brazil stay just over 20 metres from front to back."
+   ],
+   [
+    12,
+    "Schjelderup holds his width on the touchline, which stretches the back line."
+   ],
+   [
+    18.0,
+    "Møller Wolfe passes to Schjelderup and keeps running inside him."
+   ],
+   [
+    20.45,
+    "The right back follows the run. Schjelderup is left with a midfielder and gets his cross in."
+   ],
+   [
+    24.15,
+    "Haaland comes from the blind side, gets in front of Gabriel and heads it in: 0–1."
+   ]
+  ],
+  "notes": {
+   "20.4": [
+    "The underlap gives the right back two bad choices",
+    "Follow Møller Wolfe, and Schjelderup is free to cross. Go to Schjelderup, and there are {0} open metres to the centre back."
+   ],
+   "24.1": [
+    "Haaland is in Gabriel’s blind spot",
+    "Gabriel is turned towards the cross and can’t watch Haaland behind his shoulder. The left back has Bobb {0} metres further out."
+   ]
+  }
+ },
+ "4": {
+  "title": "Caught in transition",
+  "clock": "89:01",
+  "score": "0–1",
+  "span": [
+   0,
+   10.9
+  ],
+  "transition": true,
+  "names": {
+   "Nærmeste midtbanespiller": "Nearest midfielder"
+  },
+  "say": [
+   [
+    0,
+    "Norway break down the left with Schjelderup. Only six Brazilian outfield players are back."
+   ],
+   [
+    3,
+    "The back line drops towards its own box to protect the space behind."
+   ],
+   [
+    5.95,
+    "Two centre backs come across to block, but too late. Haaland shoots low past the goalkeeper from the edge of the box: 0–2."
+   ]
+  ],
+  "notes": {
+   "5.9": [
+    "Protect the space behind, or step out?",
+    "The back line drops to protect the space behind it. So Haaland gets the ball facing goal, {0} metres from the nearest centre back."
+   ]
+  },
+  "ball_m": [
+   [
+    0,
+    20.5,
+    23.6
+   ],
+   [
+    1,
+    26.8,
+    25
+   ],
+   [
+    2,
+    32.6,
+    27
+   ],
+   [
+    3,
+    35.8,
+    28
+   ],
+   [
+    4,
+    37.6,
+    27.6
+   ]
+  ],
+  "ball_px": [
+   [
+    4.8,
+    846,
+    407
+   ],
+   [
+    5.3,
+    833,
+    444
+   ],
+   [
+    5.4,
+    835,
+    456
+   ],
+   [
+    6.3,
+    855,
+    526
+   ],
+   [
+    6.8,
+    900,
+    519
+   ],
+   [
+    7.0,
+    905,
+    514
+   ],
+   [
+    7.3,
+    972,
+    500
+   ],
+   [
+    7.6,
+    1344,
+    516
+   ],
+   [
+    7.9,
+    1620,
+    528
+   ]
+  ]
+ },
+ "5": {
+  "title": "Protecting a two-goal lead",
+  "clock": "90+1",
+  "score": "0–2",
+  "span": [
+   12.5,
+   31.8
+  ],
+  "names": {},
+  "say": [
+   [
+    12.5,
+    "Norway lead 2–0. Brazil go forward on their right and Norway run back."
+   ],
+   [
+    16,
+    "The back line drops into its own box. Everyone protects the goal first."
+   ],
+   [
+    20,
+    "Brazil have to fetch the ball again. Norway stay low instead of stepping out."
+   ],
+   [
+    23.05,
+    "Brazil play it into the box. Norway have enough players to get there first."
+   ],
+   [
+    28.65,
+    "Brazil move the ball along the edge of the box, looking for room to shoot. Haaland is out of the picture now, so the model can’t see him."
+   ]
+  ],
+  "notes": {
+   "23.0": [
+    "Compact in front of goal",
+    "Two goals up, Norway don’t need to win it high. Haaland stays furthest forward as the outlet, {0} metres from his nearest teammate."
+   ],
+   "28.6": [
+    "Bodies in front of goal",
+    "Eight Norwegian outfield players are within 20 metres of their own goal. Vinícius Jr. has the ball but no open route to it."
+   ]
+  }
+ },
+ "2": {
+  "title": "Breaking the high press",
+  "clock": "71:10",
+  "score": "0–0",
+  "span": [
+   3.0,
+   36.8
+  ],
+  "full": true,
+  "hide": [
+   3.0,
+   21.6,
+   4
+  ],
+  "names": {
+   "Midtbanen er opptatt": "Midfield is occupied",
+   "Tre er foran ballen": "Three caught upfield"
+  },
+  "say": [
+   [
+    3.0,
+    "Norway’s goalkeeper waits with the ball in his hands while his defenders spread out."
+   ],
+   [
+    8.0,
+    "Brazil’s front players step up to close the short passes."
+   ],
+   [
+    10.3,
+    "Norway play it short anyway, and the press comes closer."
+   ],
+   [
+    13.6,
+    "The camera only shows Brazil’s front players, so the team shape isn’t measured yet."
+   ],
+   [
+    16.8,
+    "Ajer gets the ball with nobody close to him and carries it himself."
+   ],
+   [
+    19.65,
+    "He carries it about 35 metres, up to the halfway line. Several Brazilians have to chase."
+   ],
+   [
+    22.9,
+    "Brazil tackle and win the ball, but the team is stretched."
+   ],
+   [
+    25.05,
+    "Ajer wins it back and sends it forward while Brazil are out of balance."
+   ],
+   [
+    29,
+    "Ødegaard runs at the back line. The reading goes from mid block to low block in seconds."
+   ],
+   [
+    33.5,
+    "A high press has turned into defending their own box in under 20 seconds."
+   ]
+  ],
+  "notes": {
+   "19.6": [
+    "A centre back beats the press",
+    "Ajer goes past Neymar and Vinícius Jr. The next Brazilian on that side is {0} metres behind, so a midfielder must leave his man."
+   ],
+   "25.0": [
+    "Winning it straight back",
+    "Norway counter-press at once, with Bobb and Ødegaard closest. The Brazilians who chased Ajer are on the wrong side of the ball."
+   ]
+  }
+ },
+ "6": {
+  "title": "Norway’s low block",
+  "clock": "07:55",
+  "score": "0–0",
+  "span": [
+   0,
+   31.4
+  ],
+  "names": {
+   "Høyreback": "Right back"
+  },
+  "say": [
+   [
+    0,
+    "Brazil have the ball in midfield. Norway drop towards their own box."
+   ],
+   [
+    1.9,
+    "The ball goes into space on the right. Norway’s back line drops from 19 to 5 metres from goal in five seconds."
+   ],
+   [
+    7.6,
+    "Brazil get into the box, but three Norwegians surround the man on the ball at once."
+   ],
+   [
+    11.6,
+    "Brazil keep the ball on the right. Norway stay close together."
+   ],
+   [
+    15.05,
+    "There is no way through, so Brazil bring the ball back out of the box."
+   ],
+   [
+    20.1,
+    "Here comes the switch, over the whole block."
+   ],
+   [
+    22.05,
+    "The right back gets across and tackles, but Vinícius Jr. keeps the ball."
+   ],
+   [
+    26.3,
+    "Teammates have come over to help. He gets past, but only along the byline."
+   ],
+   [
+    30.4,
+    "The ball runs out over the byline. Norway have defended it."
+   ]
+  ],
+  "notes": {
+   "15.0": [
+    "Low and narrow",
+    "Nine outfield players within 7 by 25 metres close the middle. Vinícius Jr. is free on the far side, {0} metres from the nearest Norwegian."
+   ],
+   "22.0": [
+    "The block has to slide across",
+    "The right back has {0} metres to run to Vinícius Jr. The others must follow, or a gap opens inside him."
+   ]
+  }
+ }
+}

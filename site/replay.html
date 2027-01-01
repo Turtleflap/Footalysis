@@ -11,6 +11,8 @@
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="viewer.css" />
+    <link rel="stylesheet" href="tv.css" />
+    <meta name="robots" content="noindex" />
   </head>
   <body>
     <header class="mast">
@@ -44,7 +46,10 @@
       <div class="intro">
         <div>
           <h1>Brazil vs Norway</h1>
-          <p>Six sequences reconstructed from the World Cup broadcast using YOLO26 player positions.</p>
+          <p>
+            Six sequences on the TV picture from the World Cup, with YOLO26 player positions.
+            <a href="analysis.mp4">Watch the analysis video</a> (Norwegian, 4:43).
+          </p>
         </div>
         <button class="outline" id="how" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
@@ -154,12 +159,14 @@
       <p>
         The positions are measured from the TV picture and haven’t been compared with tracking data
         for the match. The notes were written by hand after watching the moments. The footage belongs
-        to FIFA and its broadcasters and isn’t shown.
+        to FIFA and its broadcasters. This page is private.
       </p>
       <form method="dialog"><button>Close</button></form>
     </dialog>
     <script src="data/brazil-norway.js"></script>
     <script src="read.js"></script>
     <script src="match.js"></script>
+    <script src="tv/cam.js"></script>
+    <script src="tv.js"></script>
   </body>
 </html>
