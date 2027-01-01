@@ -1,10 +1,10 @@
-# Blokk
+# Footalysis
 
-**See how a football team defends.** Blokk finds every player in a match video, maps them onto the pitch and shows the shape of the defending team on the grass: high, mid or low block, and how far the last line is from goal.
+**See how a football team defends.** Footalysis finds every player in a match video, maps them onto the pitch and shows the shape of the defending team on the grass: high, mid or low block, and how far the last line is from goal.
 
 **Live demo:** _add your Netlify link here_
 
-![Blokk shows a team in a mid block, 33 metres from its own goal](readme.jpg)
+![Footalysis shows a team in a mid block, 33 metres from its own goal](readme.jpg)
 
 ## Results
 
