@@ -482,6 +482,10 @@ dialog button {
     max-width: 155px;
     justify-self: center;
   }
+  .key {
+    grid-column: 1/-1;
+    margin-top: -12px;
+  }
   .plate {
     min-width: 148px;
   }

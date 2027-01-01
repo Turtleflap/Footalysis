@@ -67,8 +67,9 @@
     const s = clamp(t * C.rate, 0, C.n - 1),
       i = s | 0,
       w = s - i,
-      o = [[], []];
-    for (const q of C.tracks) {
+      o = [[], []],
+      has = C.has?.find(([from, to]) => i >= from && i <= to)?.[2];
+    for (const [id, q] of C.tracks.entries()) {
       const k = i - q.i,
         n = q.p.length / 2;
       if (k < 0 || k >= n) continue;
@@ -77,8 +78,30 @@
         q.p[2 * k] + (q.p[2 * m] - q.p[2 * k]) * w,
         q.p[2 * k + 1] + (q.p[2 * m + 1] - q.p[2 * k + 1]) * w,
       ]);
+      if (id === has) o.ball = o[q.t].at(-1);
     }
     return o;
+  }
+
+  // Where the ball is for the camera: on its holder, or on the way from one holder to the next.
+  function ballSpot(s) {
+    const spot = (n, i) => {
+      const q = C.tracks[n],
+        k = clamp(i - q.i, 0, q.p.length / 2 - 1),
+        a = Math.floor(k),
+        b = Math.min(a + 1, q.p.length / 2 - 1);
+      return [0, 1].map((v) => q.p[2 * a + v] + (q.p[2 * b + v] - q.p[2 * a + v]) * (k - a));
+    };
+    const n = C.has ? C.has.findIndex(([, to]) => s <= to) : -1;
+    if (n < 0) return null;
+    const [from, , id] = C.has[n],
+      last = C.has[n - 1];
+    if (s >= from) return spot(id, s);
+    if (!last || from - last[1] > 6 * C.rate) return null;
+    const a = spot(last[2], last[1]),
+      b = spot(id, from),
+      w = (s - last[1]) / (from - last[1]);
+    return [0, 1].map((v) => a[v] + (b[v] - a[v]) * w);
   }
 
   // The video and both pitch views share one set of interpolated positions.
@@ -135,6 +158,10 @@
   const rings = pairs((color) =>
     el("ellipse", { stroke: color, "stroke-width": 4, fill: "none" }, g),
   );
+  const BALL = "#ff7a2f",
+    holder = el("g", { class: "holder", stroke: BALL, "stroke-linejoin": "round" }, g),
+    holderRing = el("ellipse", { fill: BALL, "fill-opacity": 0.3, "stroke-width": 7 }, holder),
+    holderArrow = el("path", { fill: BALL, stroke: "#15171b", "stroke-width": 2.5 }, holder);
   const distanceLabel = el("g", {}, g);
   const box = el("rect", { fill: "#15171b", rx: 6 }, distanceLabel);
   const meterText = el(
@@ -169,7 +196,8 @@
     const dots = pairs((color) =>
       el("circle", { r: 1.58, fill: color, stroke: "#15171b", "stroke-width": 0.36 }, svg),
     );
-    return { cover, lineAtGoal, dots };
+    const ball = el("circle", { r: 2.9, fill: "none", stroke: BALL, "stroke-width": 1.1 }, svg);
+    return { cover, lineAtGoal, dots, ball };
   }
   const radar = createPitch($("radar"));
   const inset = createPitch($("map"));
@@ -184,7 +212,12 @@
     );
   }
   function drawPitch(view, teams, outline, x, c) {
-    const { cover, lineAtGoal, dots } = view;
+    const { cover, lineAtGoal, dots, ball } = view;
+    ball.style.display = teams.ball ? "" : "none";
+    if (teams.ball) {
+      ball.setAttribute("cx", teams.ball[0]);
+      ball.setAttribute("cy", -teams.ball[1]);
+    }
     cover.style.display = lineAtGoal.style.display = outline ? "" : "none";
     if (outline) {
       cover.setAttribute("d", line(outline.map(([x, y]) => [x, -y])) + "Z");
@@ -197,8 +230,21 @@
     });
   }
 
+  // Ring and arrow on the player with the ball. Nobody is marked while the ball is between players.
+  function drawHolder(p) {
+    holder.style.opacity = p ? 1 : 0;
+    if (!p) return;
+    const [u, v] = px(...p),
+      metre = Math.max(Math.abs(px(p[0] + 1, p[1])[0] - u), 7),
+      size = Math.max((1000 / sceneH()) * 9, metre * 0.7),
+      tip = v - metre * 2.5 - size * 0.3;
+    for (const [k, n] of Object.entries({ cx: u, cy: v, rx: metre * 1.25, ry: metre * 0.48 }))
+      holderRing.setAttribute(k, n);
+    holderArrow.setAttribute("d", `M${u} ${tip}l${-size} ${-size * 1.25}h${size * 2}Z`);
+  }
+
   // Keep the video crop and its projected pitch coordinates in the same space.
-  function follow(points, jump) {
+  function follow(points, jump, ball) {
     const range = (axis) => {
       const coords = points.map((p) => p[axis]);
       return coords.length ? (Math.max(...coords) - Math.min(...coords)) / 1000 : 1;
@@ -223,7 +269,9 @@
       y = points.length ? mid(1) : H / 2;
     const mx = Math.max(0, W - w),
       my = Math.max(0, H - h);
-    const targetX = clamp(x - w / 2, 0, mx),
+    const edge = Math.min(56, w * 0.12),
+      bx = ball && (ball[0] * H) / 1000;
+    const targetX = clamp(ball ? clamp(x - w / 2, bx - w + edge, bx - edge) : x - w / 2, 0, mx),
       targetY = clamp(y - h * 0.52, 0, my);
     const blend = jump || cam === null ? 1 : 1 - Math.exp(-Math.abs(V.currentTime - lastTime) * 2.6);
     cam = clamp(cam + (targetX - cam) * blend, 0, mx);
@@ -277,7 +325,9 @@
       px(...p),
     );
     if (mode === "behind") focus.push(px(52.5 * d, 6), px(52.5 * d, -6));
-    follow(focus, jump || t < lastTime);
+    const ball = ballSpot(s);
+    if (ball) focus.push(px(...ball));
+    follow(focus, jump || t < lastTime, ball && px(...ball));
     if (cycle && !jump && !V.paused) {
       elapsed += Math.max(0, t - lastTime) / V.playbackRate;
       if (elapsed >= 8) selectMode(modes[(modes.indexOf(mode) + 1) % modes.length]);
@@ -344,6 +394,7 @@
       e.setAttribute("ry", r * 0.36);
       e.style.opacity = view === "positions" || (a === k && !turn) ? 1 : 0.48;
     });
+    drawHolder(teams.ball);
     drawPitch(radar, teams, outline, x, c);
     if (C.cover) drawPitch(inset, teams, outline, x, c);
     const metres = (n) => (show ? Math.round(n) + " m" : "–");
@@ -427,6 +478,7 @@
     V.pause();
     C = CLIP[id];
     put("clipname", C.title);
+    document.querySelector(".key").style.display = C.has ? "" : "none";
     cam = null;
     $("error").hidden = true;
     V.poster = window.INLINE ? "" : "clips/" + id + ".jpg";

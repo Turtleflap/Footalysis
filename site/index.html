@@ -133,6 +133,9 @@
             role="img"
             aria-label="Overhead view of tracked players and defensive line"
           ></svg>
+          <p class="key">
+            <svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11 1 1h14Z" /></svg>Player with the ball
+          </p>
           <dl class="metrics">
             <div>
               <dt>Line to goal</dt>
@@ -159,7 +162,7 @@
         <h2>Match clips</h2>
         <div id="pick"></div>
       </section>
-      <p class="method">The map counts tracked outfield players. The overlays use precomputed detections at 5 frames per second. Pitch markings convert image coordinates to metres. Shirt colour separates the teams. <a href="matches.html#results">Results</a></p>
+      <p class="method">The map counts tracked outfield players. The overlays use precomputed detections at 5 frames per second. Pitch markings convert image coordinates to metres. Shirt colour separates the teams. The player with the ball was marked by hand from the video. <a href="matches.html#results">Results</a></p>
       <a class="match" href="replay.html"
         ><svg viewBox="-54 -35.5 72 71" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <path fill="#203043" d="M-54-35.5h72v71h-72z" />
@@ -252,7 +255,8 @@
       <p>
         The clips come from a fixed camera that sees the whole pitch. A version for moving TV cameras
         is used on <a href="replay.html">Brazil–Norway</a>. Which team is defending comes from the
-        dataset’s event list.
+        dataset’s event list. The player with the ball was marked by hand, and nobody is marked when
+        the ball is loose or hidden.
       </p>
       <p class="cr">
         Video by Scott et al.,
