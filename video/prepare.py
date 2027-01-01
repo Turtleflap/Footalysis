@@ -3,7 +3,7 @@ import cv2, numpy as np, os, yaml
 from dataset import RUN, boxes, clip
 
 def build(train, val, every=12, tile=1280, over=240, limit=None):
-    root = f"{RUN}/yolo"; n = {}
+    root = f"{os.environ.get('BLOKK_PICS') or RUN}/yolo"; n = {}                 # BLOKK_PICS: another disk for the pictures
     for sp, M in (("train", train), ("val", val)):
         for d in ("images", "labels"): os.makedirs(f"{root}/{d}/{sp}", exist_ok=True)
         for m in M:
