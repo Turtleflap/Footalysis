@@ -501,11 +501,11 @@ function ball(b, who) {
 }
 function words(N, m, c, dt) {
   const d = TEAM[G.def],
-    a = TEAM[1 - G.def],
-    clock = /^(\d+):(\d+)$/.exec(G.clock);
+    a = TEAM[1 - G.def];
   let k = G.clock;
-  if (clock) {
-    const s = +clock[1] * 60 + +clock[2] + Math.floor(t);
+  if (G.at) {
+    // the match clock in the broadcast when the sequence starts, in seconds
+    const s = Math.floor(G.at + t);
     k = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   }
   put($("clock"), k);
