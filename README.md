@@ -55,7 +55,7 @@ The tactics model lives in `data.py`, `net.py` and `export.py`. Get its data wit
 
 **Overnight on a cluster (LSF, one A100):** `bash hpc/start.sh`. It installs, downloads, fine-tunes YOLO26 overnight on marked clips from six matches, and builds new clips from another match. The new weights are only used if they beat the standard ones.
 
-**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. The [Brazil–Norway page](https://footalysis.netlify.app/replay.html) shows five moments measured this way. The notes there were written by hand. This part is new, and its positions have not been checked against tracking data.
+**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. The [Brazil–Norway page](https://footalysis.netlify.app/replay.html) shows six moments measured this way. The notes there were written by hand, and the player with the ball was marked by hand. This part is new, and its positions have not been checked against tracking data.
 
 ## Limits
 

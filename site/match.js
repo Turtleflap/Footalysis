@@ -257,7 +257,8 @@ function pose(f, p, run, hot, cold) {
     ["ry", z * 0.2],
   ])
     f.foot.setAttribute(n, v.toFixed(1));
-  const r = z * (hot ? 0.74 : 0.56);
+  const r = z * (run.ball ? 0.86 : hot ? 0.74 : 0.56),
+    mark = run.ball ? "#fff" : hot ? HI : KIT[run.team];
   for (const [n, v] of [
     ["cx", a[0]],
     ["cy", a[1]],
@@ -265,11 +266,11 @@ function pose(f, p, run, hot, cold) {
     ["ry", r * 0.5],
   ])
     f.ring.setAttribute(n, v.toFixed(1));
-  f.ring.setAttribute("fill-opacity", hot ? 0.55 : 0.22);
-  f.ring.setAttribute("stroke-width", hot ? 3.5 : 2);
-  f.ring.setAttribute("stroke", hot ? HI : KIT[run.team]);
-  f.ring.setAttribute("fill", hot ? HI : KIT[run.team]);
-  const o = (run.o * (cold ? 0.5 : 1)).toFixed(2);
+  f.ring.setAttribute("fill-opacity", run.ball ? 0.4 : hot ? 0.55 : 0.22);
+  f.ring.setAttribute("stroke-width", run.ball ? 4.5 : hot ? 3.5 : 2);
+  f.ring.setAttribute("stroke", mark);
+  f.ring.setAttribute("fill", mark);
+  const o = (run.o * (cold && !run.ball ? 0.5 : 1)).toFixed(2);
   f.e.style.opacity = o;
   f.ring.style.opacity = o;
   f.foot.style.opacity = o;
@@ -441,13 +442,9 @@ function draw(dt = 0) {
     lit = r.lit;
   } else L.art.innerHTML = "";
   dim.setAttribute("opacity", note ? 0.34 : 0);
-  let near = null;
-  if (N.ball)
-    for (const q of G.tracks)
-      if (q.on) {
-        const d = dist(q.at, N.ball);
-        if (d < 2.2 && (!near || d < near[0])) near = [d, q];
-      }
+  // The player with the ball, checked by hand. Nobody is marked while the ball is between players.
+  const has = G.tracks[G.has.find(([from, to]) => N.i >= from && N.i <= to)?.[2]],
+    holder = has && has.on ? has : null;
   for (const q of G.tracks) {
     const f = q.f;
     f.e.style.display = f.foot.style.display = f.ring.style.display = q.on ? "" : "none";
@@ -456,7 +453,7 @@ function draw(dt = 0) {
     pose(
       f,
       q.at,
-      { phase: q.phase, v: on ? q.v : q.v * 0.6, o: q.o, team: q.t },
+      { phase: q.phase, v: on ? q.v : q.v * 0.6, o: q.o, team: q.t, ball: q === holder },
       lit && lit.includes(q.at),
       lit && q.t === G.def && !lit.includes(q.at),
     );
@@ -470,11 +467,11 @@ function draw(dt = 0) {
     S.order = key;
     order.forEach((e) => L.men.append(e));
   }
-  ball(N.ball, near && near[1]);
+  ball(N.ball, holder);
   words(N, m, c, dt);
 }
 function ball(b, who) {
-  // trail, ring on the grass, the ball itself and a marker above it
+  // trail, the ball itself, and an arrow over the player who has it or a ring while it is on its way
   if (!b) {
     L.ball.innerHTML = L.trail.innerHTML = "";
     return;
@@ -494,9 +491,13 @@ function ball(b, who) {
     z = a[2] * S.fig,
     up = px(...b)[1],
     r = Math.max(z * 0.19, 6.5),
-    top = Math.min(up - r * 2 - 8, a[1] - (who ? z * 2.12 : 0)),
-    h = Math.max(13, z * 0.42);
-  L.ball.innerHTML = `<ellipse cx="${a[0]}" cy="${a[1]}" rx="${r * 2.6}" ry="${r * 1.3}" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="2.5"/><circle cx="${a[0]}" cy="${up - r}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="1.5"/><path d="M${a[0]} ${top}l${-h * 0.72} ${-h}h${h * 1.44}Z" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    h = Math.max(15, z * 0.48);
+  let m = `<ellipse cx="${a[0]}" cy="${a[1]}" rx="${r * 2.6}" ry="${r * 1.3}" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="2.5"/>`;
+  if (who) {
+    const p = px(...who.at);
+    m = `<path d="M${p[0]} ${p[1] - p[2] * S.fig * 2.08}l${-h * 0.72} ${-h}h${h * 1.44}Z" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  }
+  L.ball.innerHTML = `${m}<circle cx="${a[0]}" cy="${up - r}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
 }
 function words(N, m, c, dt) {
   const d = TEAM[G.def],
@@ -782,8 +783,7 @@ Object.keys(GAME)
     b.dataset.k = k;
     s.textContent = GAME[k].clock;
     b.title = GAME[k].title;
-    const labels = { 2: "Breaking the press", 3: "Haaland’s header", 4: "Haaland’s second goal" };
-    b.append(s, labels[k] || GAME[k].title);
+    b.append(s, GAME[k].title);
     b.onclick = () => {
       open(k, true);
       b.scrollIntoView({ block: "nearest", inline: "nearest" });
