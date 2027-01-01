@@ -1,6 +1,6 @@
-"""Draw the defending shape on a piece of the match. PRIVATE file for your own screen: the broadcast must not go on GitHub, Netlify or the cluster.
+"""Draw the defending shape on a piece of the match.
     python tv/match.py measure "match.mp4" work/bit.jsonl --fps 5 --start 1500 --end 1525
-    python tv/overlay.py "match.mp4" work/bit.jsonl privat/bit.mp4 --teams Brazil:yellow Norway:red --ignore green black"""
+    python tv/overlay.py "match.mp4" work/bit.jsonl work/bit.mp4 --teams Brazil:yellow Norway:red --ignore green black"""
 import argparse, os, sys, cv2, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path += [HERE, HERE + "/../video"]
 from calib import pixel

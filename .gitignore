@@ -12,7 +12,6 @@ __pycache__/
 *.npz
 *.jsonl
 .DS_Store
-# the full match recording never goes in the repository
 *.mp4
 *.mkv
 !site/clips/*.mp4
