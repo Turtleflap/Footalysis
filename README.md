@@ -1,10 +1,12 @@
 # Footalysis
 
-**See how a football team defends.** Footalysis finds every player in a match video, maps them onto the pitch and shows the shape of the defending team on the grass: high, mid or low block, and how far the last line is from goal.
+**See how a football team defends.** Footalysis finds every player in a match video, maps them onto the pitch and measures the defending team: its shape, the space behind it, the gaps in the back line and who controls which part of the grass. Each number is drawn on the pitch and explained in one plain sentence.
 
 **Live demo:** https://footalysis.netlify.app
 
-![Footalysis shows a team in a mid block, 33 metres from its own goal](readme.jpg)
+![Brazil against Norway rebuilt in 3D, with Haaland alone against one defender before the first goal](readme.jpg)
+
+The site has three parts: five moments from Brazil 1–2 Norway rebuilt in 3D from the TV picture, real video with the measurements drawn on the grass, and three full matches to explore.
 
 ## Results
 
@@ -48,7 +50,7 @@ The tactics model lives in `data.py`, `net.py` and `export.py`. Get its data wit
 
 **Overnight on a cluster (LSF, one A100):** `bash hpc/start.sh`. It installs, downloads, fine-tunes YOLO26 overnight on marked clips from six matches, and builds new clips from another match. The new weights are only used if they beat the standard ones.
 
-**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. The [Brazil–Norway page](https://footalysis.netlify.app/norway.html) shows five situations measured this way, replayed on a drawn pitch. This part is new, and its positions have not been checked against tracking data.
+**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. The [Brazil–Norway page](https://footalysis.netlify.app) shows five moments measured this way. The notes there were written by hand. This part is new, and its positions have not been checked against tracking data.
 
 ## Limits
 

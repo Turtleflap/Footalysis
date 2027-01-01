@@ -2,47 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Footalysis: see how a team defends</title>
-<meta name="description" content="Footalysis finds every player in a football video and shows how the defending team is set up, drawn on the pitch.">
+<title>Footalysis: see how a football team defends</title>
+<meta name="description" content="Footalysis watches a football match and explains how the teams defend. Five moments from Brazil 1–2 Norway at the 2026 World Cup, rebuilt in 3D.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='1' width='6' height='14' fill='%233b93a0'/%3E%3Ccircle cx='7' cy='8' r='3' fill='%231f5fd0'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><h1>Footalysis</h1><p>See how a team defends</p><nav><a class="wide" href="norway.html">Brazil–Norway</a><button id="how">How it works</button><a id="repo" hidden>Code</a></nav></header>
+<header><h1><a href="index.html">Footalysis</a></h1><nav><a href="index.html" aria-current="page">Brazil–Norway</a><a href="video.html">On video</a><a href="matches.html">Full matches</a><button id="how" class="last">How it works</button><a class="code" href="https://github.com/Turtleflap/Football-tactics-analysis">Code</a></nav></header>
 <main>
-  <div class="stage" id="stage">
-    <div class="scene" id="scene">
-      <video id="v" muted playsinline preload="auto"></video>
-      <svg id="g" aria-hidden="true"></svg>
-      <svg id="map" aria-hidden="true"></svg>
-    </div>
-    <div class="plate" id="plate" aria-live="polite"><p id="team"></p><p id="block"></p></div>
-    <button class="big" id="big" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+  <div id="moments" role="group" aria-label="Choose a moment"></div>
+  <div class="stage">
+    <svg id="f" role="img" aria-label="The pitch in 3D with both teams and the ball"></svg>
+    <p class="bug"><span id="clock"></span><span class="t"><i style="background:#ffdf2b"></i>BRA</span><span id="score"></span><span class="t">NOR<i style="background:#ea3a45"></i></span></p>
   </div>
-  <div class="ctl">
-    <button id="play">Play</button>
-    <div class="track"><div id="bar" aria-hidden="true"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Clip time"></div>
-  </div>
-  <ol id="chap"></ol>
-  <a class="match" href="norway.html"><svg viewBox="-54 -35.5 72 71" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#2f6b35" d="M-54-35.5h72v71h-72z"/><path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".4" d="M18-34H-52.5V34H18M0-34V34M-52.5-20.2H-36V20.2H-52.5M-52.5-9.2H-47V9.2H-52.5M9.2 0A9.2 9.2 0 1 1-9.2 0A9.2 9.2 0 1 1 9.2 0"/><polygon points="-24.3,-10.8 -22.5,-28.3 -15.3,-21.2 0.9,-3.9 -4.2,5 -14.4,16.5 -22.5,16.4 -23.6,3.2" fill="#3b93a0" fill-opacity=".55" stroke="#fff" stroke-width=".4"/><g fill="#eb323e" stroke="#14232b" stroke-width=".4"><circle cx="-11.5" cy="-27.6" r="1.7"/><circle cx="-8.4" cy="-9.7" r="1.7"/><circle cx="-11.7" cy="18.9" r="1.7"/><circle cx="-3" cy="22.8" r="1.7"/><circle cx="-19.4" cy="0.9" r="1.7"/><circle cx="-3.7" cy="2.7" r="1.7"/><circle cx="-15.4" cy="9" r="1.7"/><circle cx="-21.1" cy="-32.4" r="1.7"/></g><g fill="#ffde28" stroke="#14232b" stroke-width=".4"><circle cx="-13.9" cy="4" r="1.7"/><circle cx="-22.5" cy="-28.3" r="1.7"/><circle cx="-4.2" cy="5" r="1.7"/><circle cx="-15" cy="-9.6" r="1.7"/><circle cx="-14.4" cy="16.5" r="1.7"/><circle cx="-15.3" cy="-21.2" r="1.7"/><circle cx="-24.3" cy="-10.8" r="1.7"/><circle cx="-23.6" cy="3.2" r="1.7"/><circle cx="0.9" cy="-3.9" r="1.7"/><circle cx="-22.5" cy="16.4" r="1.7"/></g></svg><span><strong>Brazil 1–2 Norway, World Cup 2026</strong>Five situations from the TV broadcast, replayed on a drawn pitch with tactical notes. Here the camera moves and zooms, so the pitch is found again in every frame.</span></a>
-  <section id="more" hidden><h2>Clips</h2><div id="pick"></div></section>
+  <div class="time"><button id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div class="track"><div id="bar" aria-hidden="true"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Time"></div></div>
+  <div class="read" id="read"><div class="num"><b id="val"></b><span id="lab"></span></div><p id="txt" aria-live="polite"></p></div>
+  <div id="tabs" role="group" aria-label="Choose what to look at"></div>
+  <p class="src">Brazil 1–2 Norway, World Cup 2026. Positions are measured from the TV picture, so only players the camera saw are shown. The ball’s position is approximate. Built by Henrik Træland.</p>
 </main>
 <dialog id="dlg" aria-labelledby="dt">
   <h2 id="dt">How it works</h2>
   <ol>
-    <li>YOLO26, trained further on six university matches, finds the players five times a second.</li>
-    <li>The painted lines on the pitch turn pixels into metres.</li>
+    <li>YOLO26 finds the players in the picture.</li>
+    <li>The painted lines on the pitch turn pixels into metres. A TV camera moves and zooms, so this is done again and again through the clip.</li>
     <li>Shirt colour splits the teams.</li>
-    <li>A small neural network reads the shape of the ten outfield defenders: high, mid or low block.</li>
+    <li>A small neural network reads the shape of the defending team: high, mid or low block.</li>
   </ol>
+  <p>What counts as “a lot” or “a little” comes from three full professional matches. A lot means more than in two out of three moments there.</p>
   <h3>How good is it?</h3>
-  <p id="q"></p>
-  <p>The clips here are the best of eight that were tried. Across all eight, from a match it was not trained on, it finds 90% of the outfield players and shows the right block 94% of the time.</p>
-  <p>On 20 professional matches, always ones it had not seen, the network agrees with the data provider’s label in 86% of frames. <a href="matches.html">Try it on full matches</a>.</p>
+  <p>On 20 professional matches it had not seen, the network agrees with the data provider’s label in 86% of frames. On <a href="video.html">video from a fixed camera</a> it finds 90% of the outfield players and shows the right block 94% of the time.</p>
   <h3>What it doesn’t do</h3>
-  <p>The clips come from a fixed camera that sees the whole pitch. A version for moving TV cameras is used on <a href="norway.html">Brazil–Norway</a>, but it hasn’t been checked against tracking data yet. In the clips, who has the ball comes from the dataset’s event list, not from the video.</p>
-  <p class="cr" id="cr"></p>
+  <p>The positions on this page haven’t been checked against tracking data for the match. The notes were written by hand after watching the moments. The footage belongs to FIFA and its broadcasters and isn’t shown.</p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
-<script src="clips/index.js"></script><script src="viewer.js"></script>
+<script src="data/brazil-norway.js"></script><script src="read.js"></script><script src="match.js"></script>
 </body></html>

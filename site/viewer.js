@@ -1,51 +1,46 @@
 "use strict";
-const REPO = "https://github.com/Turtleflap/Football-tactics-analysis";
-const $ = i => document.getElementById(i), NS = "http://www.w3.org/2000/svg", V = $("v"), HEX = ["#9fd3d8", "#3b93a0", "#0b4f5c"], WORD = ["High block", "Mid block", "Low block"], TEAM = ["#3f86ff", "#ffffff"];
-const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.append(e); return e; }, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-let C, cam = null, camY = 0, S = {}, raf = 0; const sceneH = () => $("stage").clientHeight*(C.aspect > 4 ? 1.55 : 1);      // very wide clips are shown larger, in a lower frame
-
+/* Real video with the measurements drawn on the grass. Measuring and explanations come from read.js. */
+const V = $("v"), TEAM = ["#3f86ff", "#ffffff"], KEYS = ["block", "behind", "length", "width", "gap", "space"], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let C, cam = null, camY = 0, jump = true, dragging = false, lens = "block", rows = [], said = 0, tour = !still, since = 0, L = {};
+let zoom = 1.3; const sceneH = () => $("stage").clientHeight*zoom;
 const px = (x, y) => {                                       // pitch metres -> position in the picture, by looking up a grid of projected points
   const G = C.grid, a = clamp((x + 55)/2.5, 0, G.length - 1.001), b = clamp((y + 37.5)/2.5, 0, G[0].length - 1.001), i = a | 0, j = b | 0, u = a - i, v = b - j, f = k => (1-u)*(1-v)*G[i][j][k] + u*(1-v)*G[i+1][j][k] + (1-u)*v*G[i][j+1][k] + u*v*G[i+1][j+1][k];
   return [f(0)*C.aspect*1000, f(1)*1000];
 };
-const line = P => "M" + P.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L"), along = (a, b, n = 14) => Array.from({length: n + 1}, (_, i) => px(a[0] + (b[0] - a[0])*i/n, a[1] + (b[1] - a[1])*i/n));
-function hull(P) { P = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const c = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]), h = Q => { const r = []; for (const p of Q) { while (r.length > 1 && c(r.at(-2), r.at(-1), p) <= 0) r.pop(); r.push(p); } r.pop(); return r; }; return h(P).concat(h(P.reverse())); }
-function players(t) { const s = clamp(t*C.rate, 0, C.n - 1), i = s | 0, w = s - i, o = [[], []]; for (const q of C.tracks) { const k = i - q.i, n = q.p.length/2; if (k < 0 || k >= n) continue; const m = Math.min(k + 1, n - 1); o[q.t].push([q.p[2*k] + (q.p[2*m] - q.p[2*k])*w, q.p[2*k+1] + (q.p[2*m+1] - q.p[2*k+1])*w]); } return o; }
+const S = {px, u: 1, big: 7, film: true}, P = Pen(S), mix = (a, b, w) => a + (b - a)*w;
+function players(s) { const i = s | 0, w = s - i, o = [[], []]; for (const q of C.tracks) { const k = i - q.i, n = q.p.length/2; if (k < 0 || k >= n) continue; const m = Math.min(k + 1, n - 1); o[q.t].push([mix(q.p[2*k], q.p[2*m], w), mix(q.p[2*k+1], q.p[2*m+1], w)]); } return o; }
 
 function draw() {
-  const t = V.currentTime, s = clamp(t*C.rate, 0, C.n - 1), i = s | 0, j = Math.min(i + 1, C.n - 1), w = s - i, k = C.side[i], c = C.c[i], turn = C.turn[i], T = players(t), D = T[k], mix = a => C.side[j] === k ? a[i] + (a[j] - a[i])*w : a[i], d = k ? 1 : -1, show = !turn && D.length > 5;
-  S.shape.style.opacity = show ? 1 : 0;
-  if (show) {
-    const h = hull(D), P = []; h.forEach((p, n) => P.push(...along(p, h[(n + 1) % h.length], 8).slice(0, -1))); S.area.setAttribute("d", line(P) + "Z"); S.area.style.fill = HEX[c];
-    const last = mix(C.last), x = d*(52.5 - last), ys = D.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys); S.back.setAttribute("d", line(along([x, lo], [x, hi], 24)));
-    const near = D.reduce((a, b) => Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a), y = clamp(near[1], -20, 24); S.dist.setAttribute("d", line(along([d*52.5, y], [x, y])));
-    const m = px(d*(52.5 - last/2), y), st = $("stage"), H = sceneH(), fs = Math.max(C.aspect > 4 ? 26 : 32, 15500/H), lx = (cam || 0)/H*1000, rx = lx + st.clientWidth/H*1000; S.txt.setAttribute("font-size", fs); S.txt.textContent = Math.round(last) + " m to goal"; const W = S.txt.getComputedTextLength(), X = clamp(m[0], lx + W/2 + 24, rx - W/2 - 24), pl = $("plate"), under = X - W/2 < lx + (pl.offsetWidth + 24)/H*1000, Y = Math.max(m[1], (camY + (under ? pl.offsetTop + pl.offsetHeight + 44 : 48))/H*1000); S.txt.setAttribute("x", X); S.txt.setAttribute("y", Y - 16); for (const [n, v] of [["x", X - W/2 - fs*.35], ["y", Y - 16 - fs*1.05], ["width", W + fs*.7], ["height", fs*1.42]]) S.lab.setAttribute(n, v);
-  }
-  T.forEach((Q, a) => S.ring[a].forEach((e, n) => { const p = Q[n]; e.style.display = p ? "" : "none"; if (!p) return; const u = px(...p), r = Math.max(Math.abs(px(p[0] + 1, p[1])[0] - u[0]), 7); e.setAttribute("cx", u[0]); e.setAttribute("cy", u[1]); e.setAttribute("rx", r); e.setAttribute("ry", r*.36); e.style.opacity = a === k && !turn ? 1 : .45; }));
-  if (S.map) { T.forEach((Q, a) => S.dot[a].forEach((e, n) => { const p = Q[n]; e.style.display = p ? "" : "none"; if (p) { e.setAttribute("cx", p[0]); e.setAttribute("cy", -p[1]); } })); S.mh.style.opacity = show ? .55 : 0; if (show) { S.mh.setAttribute("d", line(hull(D).map(p => [p[0], -p[1]])) + "Z"); S.mh.style.fill = HEX[c]; } }
-  const name = C.names[k], tx = turn ? "Ball lost" : name + " defending", bx = turn ? "Turnover" : WORD[c]; if ($("block").textContent !== bx) $("block").textContent = bx; if ($("team").textContent !== tx) $("team").textContent = tx; $("plate").style.borderColor = turn ? "#fff" : HEX[c];
-  const at = (D.length > 5 ? D : T[0].concat(T[1])).map(p => px(...p)), mid = n => { const a = at.map(p => p[n]); return (Math.min(...a) + Math.max(...a))/2; }; if (at.length) follow(mid(0)/(C.aspect*1000), mid(1)/1000); if (!S.drag) $("seek").value = 1000*t/(V.duration || C.n/C.rate);
-  document.querySelectorAll("#chap button").forEach((b, n) => b.setAttribute("aria-current", i >= C.chapters[n][0] - 1 && i <= C.chapters[n][1]));
+  const s = clamp(V.currentTime*C.rate, 0, C.n - 1), i = s | 0, k = C.side[i], g = k ? 1 : -1, T = players(s), D = T[k], A = T[1 - k], m = rows[i], H = sceneH(); S.u = 1000/H;
+  let art = {s: "", lit: null}; if (m && D.length > 5) art = lensArt(lens, S, D, A, g, m, null, [TEAM[k], TEAM[1 - k]]); let r = "";
+  for (const p of A) r += P.ring(p, TEAM[1 - k], .8, 0).replace("/>", ` opacity="${lens === "space" ? .9 : .5}"/>`); for (const p of D) { const hot = art.lit && art.lit.includes(p); r += P.ring(p, hot ? YEL : TEAM[k], hot ? 1.25 : .95, hot ? .5 : .2); }
+  L.art.innerHTML = art.s; L.men.innerHTML = r;
+  const at = D.concat(A).map(p => px(...p)); if (lens === "behind" && m) at.push(px(g*52.5, -6), px(g*52.5, 6)); if (at.length) follow(at);
+  words(i, k, m);
 }
-function follow(x, y) { const st = $("stage"), h = st.clientHeight, H = sceneH(), W = H*C.aspect, w = st.clientWidth, mx = Math.max(W - w, 0), my = H - h, wx = clamp(x*W - w/2, 0, mx), wy = clamp(y*H - h*.52, 0, my), e = $("scene"); e.style.width = W + "px"; e.style.height = H + "px"; if (cam === null || S.jump) { cam = wx; camY = wy; } cam = clamp(cam + (wx - cam)*.035, 0, mx); camY = clamp(camY + (wy - camY)*.035, 0, my); S.jump = false; e.style.transform = `translate3d(${-cam}px,${-camY}px,0)`; }
-function loop() { draw(); raf = requestAnimationFrame(loop); }
-const go = t => { V.currentTime = t; S.jump = true; };
+function words(i, k, m) {
+  if (!dragging) $("seek").value = 1000*V.currentTime/(V.duration || C.n/C.rate); if (performance.now() - said < 350) return; said = performance.now();
+  const d = C.names[k], a = C.names[1 - k], who = C.turn[i] ? "Ball lost" : `${d} defending`; if ($("who").textContent !== who) { $("who").innerHTML = `<i style="background:${TEAM[k]}"></i>`; $("who").append(who); }
+  tabs.set(m); put($("val"), m ? LENS[lens].val(m) : "–"); put($("lab"), lens === "block" ? `${d} without the ball` : LENS[lens].name); put($("txt"), m ? LENS[lens].say(m, d, a) : "The ball has just changed teams, so there is no settled defence to measure.");
+}
+function follow(at) {                                        // keep every player in the frame, as large as possible, and move gently
+  const st = $("stage"), h = st.clientHeight, w = st.clientWidth, X = at.map(p => p[0]*h/1000), Y = at.map(p => p[1]*h/1000), x0 = Math.min(...X) - 30, x1 = Math.max(...X) + 30, y0 = Math.min(...Y) - h*.12, y1 = Math.max(...Y) + h*.05, small = w < 700;
+  const z = clamp(Math.min(w/(x1 - x0), h/(y1 - y0)), 1, small ? 1.35 : 1.9), W = h*C.aspect; if (cam === null || jump) zoom = z; zoom += (z - zoom)*.02; const mx = Math.max(W*zoom - w, 0), my = h*(zoom - 1), wx = clamp((x0 + x1)/2*zoom - w/2, 0, mx), wy = clamp((y0 + y1)/2*zoom - h/2, 0, my), e = $("scene");
+  if (cam === null || jump) { cam = wx; camY = wy; } cam = clamp(cam + (wx - cam)*.035, 0, mx); camY = clamp(camY + (wy - camY)*.035, 0, my); jump = false; e.style.width = W + "px"; e.style.transform = `translate3d(${-cam}px,${-camY}px,0) scale(${zoom})`; const k = 1000/(h*zoom); S.view = [cam*k, camY*k, (cam + w)*k, (camY + h)*k];
+}
+function loop(ts) { if (C) { if (tour && !V.paused && !document.hidden) { if (!since) since = ts; if (ts - since > 8000) { since = ts; choose(KEYS[(KEYS.indexOf(lens) + 1) % KEYS.length]); } } else since = 0; draw(); } requestAnimationFrame(loop); }
+const go = t => { V.currentTime = t; jump = true; said = 0; }, choose = k => { lens = k; tabs.select(k); said = 0; }, tabs = Tabs(KEYS, k => { tour = false; choose(k); });
 function toggle() { V.paused ? V.play() : V.pause(); }
 
 function open(id, play) {
-  C = CLIP[id]; $("stage").classList.toggle("wide", C.aspect > 4); V.src = `clips/${id}.mp4`; if (window.INLINE && INLINE[id]) V.src = INLINE[id]; V.poster = window.INLINE ? "" : `clips/${id}.jpg`; V.loop = true; cam = null; const g = $("g"); g.innerHTML = ""; g.setAttribute("viewBox", `0 0 ${C.aspect*1000} 1000`);
-  S = {jump: true}; S.shape = el("g", {style: "transition:opacity .25s"}, g); S.area = el("path", {"fill-opacity": .42, stroke: "#fff", "stroke-opacity": .75, "stroke-width": 2.5, "stroke-linejoin": "round"}, S.shape); S.back = el("path", {fill: "none", stroke: "#ffd23f", "stroke-width": 6, "stroke-linecap": "round"}, S.shape);
-  S.dist = el("path", {fill: "none", stroke: "#ffd23f", "stroke-width": 4, "stroke-dasharray": "3 11", "stroke-linecap": "round"}, S.shape); S.ring = [0, 1].map(a => Array.from({length: 13}, () => el("ellipse", {fill: "none", stroke: TEAM[a], "stroke-width": 4}, g))); const q = el("g", {}, S.shape); g.append(S.shape.removeChild(q)); S.shape2 = q;
-  S.lab = el("rect", {rx: 3, fill: "#14232b"}, q); S.txt = el("text", {"text-anchor": "middle", fill: "#fff", "font-size": 34, "font-weight": 600, "font-family": "Barlow,sans-serif"}, q); new MutationObserver(() => q.style.opacity = S.shape.style.opacity).observe(S.shape, {attributes: true, attributeFilter: ["style"]});
-  const m = $("map"); m.innerHTML = ""; m.style.display = C.cover ? "" : "none"; S.map = !!C.cover;
-  if (C.cover) { ["left", "top", "width", "height"].forEach((n, i) => m.style[n] = 100*C.cover[i] + "%"); m.setAttribute("viewBox", "-60 -38 120 76"); const l = el("g", {fill: "none", stroke: "#fff", "stroke-opacity": .55, "stroke-width": .5}, m); el("path", {d: "M-52.5-34h105v68h-105zM0-34v68M-52.5-20.2h16.5v40.4h-16.5M52.5-20.2h-16.5v40.4h16.5"}, l); el("circle", {r: 9.15}, l); S.mh = el("path", {stroke: "#fff", "stroke-width": .5}, m); S.dot = [0, 1].map(a => Array.from({length: 13}, () => el("circle", {r: 1.7, fill: TEAM[a]}, m))); }
-  $("bar").innerHTML = ""; let a = 0; const key = i => C.turn[i] ? "t" : C.c[i]; for (let i = 1; i <= C.n; i++) if (i === C.n || key(i) !== key(a)) { const e = document.createElement("i"); e.style.cssText = `width:${100*(i - a)/C.n}%;background:${key(a) === "t" ? "#c6d2d7" : HEX[key(a)]}`; $("bar").append(e); a = i; }
-  $("chap").innerHTML = ""; for (const [i, , k, c] of C.chapters) { const li = document.createElement("li"), b = document.createElement("button"), sq = document.createElement("i"); sq.style.background = HEX[c]; b.append(sq, `${C.names[k]}: ${WORD[c].toLowerCase()}`); b.onclick = () => { go((i + 2)/C.rate); V.play(); }; li.append(b); li.style.display = "contents"; $("chap").append(li); }
-  $("q").textContent = C.quality || "This clip has not been checked against known positions."; $("cr").innerHTML = `Video: <a href="https://github.com/AtomScott/SoccerTrack-v2">SoccerTrack v2</a> by Scott and others, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped, graphics added. Network trained on <a href="https://github.com/SkillCorner/opendata">SkillCorner Open Data</a>, MIT. Built by Henrik Træland, engineering and ICT student at NTNU.`; document.querySelectorAll("#pick button").forEach(b => b.setAttribute("aria-current", b.dataset.id === id)); cancelAnimationFrame(raf); loop(); sync(); if (play) V.play().catch(() => {});
+  C = CLIP[id]; V.src = `clips/${id}.mp4`; V.poster = `clips/${id}.jpg`; V.loop = true; cam = null; const g = $("g"); g.innerHTML = ""; g.setAttribute("viewBox", `0 0 ${C.aspect*1000} 1000`); L = {art: el("g", {}, g), men: el("g", {}, g)};
+  rows = Array.from({length: C.n}, (_, i) => { const k = C.side[i], T = players(i), m = C.turn[i] ? null : measure(T[k], T[1 - k], k ? 1 : -1, null); if (m) { m.side = k; m.c = C.c[i]; } return m; }); rows = smooth(rows, 3);
+  $("bar").innerHTML = ""; $("q").textContent = C.quality || "This clip has not been checked against known positions."; $("cr").innerHTML = `Video: <a href="https://github.com/AtomScott/SoccerTrack-v2">SoccerTrack v2</a> by Scott and others, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped, graphics added. Network trained on <a href="https://github.com/SkillCorner/opendata">SkillCorner Open Data</a>, MIT. Built by Henrik Træland, engineering and ICT student at NTNU.`;
+  document.querySelectorAll("#moments button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id)); jump = true; said = 0; sync(); if (play) V.play().catch(() => {});
 }
-function load(id, play) { if (window.CLIP && CLIP[id]) return open(id, play); const s = document.createElement("script"); s.src = `clips/${id}.js`; s.onload = () => open(id, play); s.onerror = () => { $("block").textContent = "Clip missing"; $("team").textContent = "Reload the page to try again"; }; document.head.append(s); }
-function sync() { $("play").textContent = V.paused ? "Play" : "Pause"; $("stage").classList.toggle("playing", !V.paused); } V.onplay = V.onpause = V.onemptied = sync;
-$("play").onclick = $("big").onclick = toggle; $("scene").onclick = toggle; $("seek").oninput = e => { S.drag = true; go(e.target.value/1000*(V.duration || C.n/C.rate)); }; $("seek").onchange = () => S.drag = false;
-$("how").onclick = () => { V.pause(); $("dlg").showModal(); }; if (REPO) { $("repo").href = REPO; $("repo").hidden = false; } addEventListener("resize", () => S.jump = true);
-if (CLIPS.length > 1) { $("more").hidden = false; CLIPS.forEach(c => { const b = document.createElement("button"), i = document.createElement("span"); b.dataset.id = c.id; i.className = "th"; i.style.backgroundImage = `url(${window.THUMB ? THUMB[c.id] : `clips/${c.id}.jpg`})`; const n = document.createElement("span"); n.textContent = c.title; b.append(i, n); b.onclick = () => { load(c.id, true); $("stage").scrollIntoView({block: "nearest"}); }; $("pick").append(b); }); } load(CLIPS[0].id);
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) V.play().catch(() => {});
+function load(id, play) { if (window.CLIP && CLIP[id]) return open(id, play); const s = document.createElement("script"); s.src = `clips/${id}.js`; s.onload = () => open(id, play); s.onerror = () => { put($("val"), "Clip missing"); put($("txt"), "Reload the page to try again."); }; document.head.append(s); }
+function sync() { $("play").className = V.paused ? "" : "on"; $("play").setAttribute("aria-label", V.paused ? "Play" : "Pause"); } V.onplay = V.onpause = V.onemptied = sync;
+$("play").onclick = $("scene").onclick = toggle; $("seek").oninput = e => { dragging = true; go(e.target.value/1000*(V.duration || C.n/C.rate)); }; $("seek").onchange = () => dragging = false;
+$("how").onclick = () => { V.pause(); $("dlg").showModal(); }; addEventListener("resize", () => jump = true); addEventListener("keydown", e => { if (e.code === "Space" && !/BUTTON|INPUT|A/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); } });
+CLIPS.forEach(c => { const b = document.createElement("button"); b.dataset.id = c.id; b.textContent = c.title; b.onclick = () => load(c.id, true); $("moments").append(b); });
+choose("block"); load(CLIPS[0].id, !still); requestAnimationFrame(loop);
