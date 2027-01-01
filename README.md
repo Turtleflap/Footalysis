@@ -2,7 +2,7 @@
 
 **See how a football team defends.** Footalysis finds every player in a match video, maps them onto the pitch and shows the shape of the defending team on the grass: high, mid or low block, and how far the last line is from goal.
 
-**Live demo:** _add your Netlify link here_
+**Live demo:** https://footalysis.netlify.app
 
 ![Footalysis shows a team in a mid block, 33 metres from its own goal](readme.jpg)
 
@@ -48,11 +48,11 @@ The tactics model lives in `data.py`, `net.py` and `export.py`. Get its data wit
 
 **Overnight on a cluster (LSF, one A100):** `bash hpc/start.sh`. It installs, downloads, fine-tunes YOLO26 overnight on marked clips from six matches, and builds new clips from another match. The new weights are only used if they beat the standard ones.
 
-**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. This part is new and has not been checked on a whole match yet.
+**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. The [Brazil–Norway page](https://footalysis.netlify.app/norway.html) shows five situations measured this way, replayed on a drawn pitch. This part is new, and its positions have not been checked against tracking data.
 
 ## Limits
 
-- The site needs one fixed camera that sees the whole pitch. Moving TV cameras are handled in `tv/`, which is still experimental.
+- The video clips need one fixed camera that sees the whole pitch. Moving TV cameras are handled in `tv/`, which is still experimental: it only measures the players the camera sees, and on the Brazil–Norway page the ball's position is approximate.
 - Who has the ball comes from the dataset's event list, not from the video.
 - "Right" for the 86% means agreeing with SkillCorner's definition, where the block follows the attacking phase one to one.
 

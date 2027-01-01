@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="viewer.css">
 </head>
 <body>
-<header><h1>Footalysis</h1><p>See how a team defends</p><nav><button id="how">How it works</button><a id="repo" hidden>Code</a></nav></header>
+<header><h1>Footalysis</h1><p>See how a team defends</p><nav><a class="wide" href="norway.html">Brazil–Norway</a><button id="how">How it works</button><a id="repo" hidden>Code</a></nav></header>
 <main>
   <div class="stage" id="stage">
     <div class="scene" id="scene">
@@ -24,6 +24,7 @@
     <div class="track"><div id="bar" aria-hidden="true"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Clip time"></div>
   </div>
   <ol id="chap"></ol>
+  <a class="match" href="norway.html"><svg viewBox="-54 -35.5 72 71" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#2f6b35" d="M-54-35.5h72v71h-72z"/><path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".4" d="M18-34H-52.5V34H18M0-34V34M-52.5-20.2H-36V20.2H-52.5M-52.5-9.2H-47V9.2H-52.5M9.2 0A9.2 9.2 0 1 1-9.2 0A9.2 9.2 0 1 1 9.2 0"/><polygon points="-24.3,-10.8 -22.5,-28.3 -15.3,-21.2 0.9,-3.9 -4.2,5 -14.4,16.5 -22.5,16.4 -23.6,3.2" fill="#3b93a0" fill-opacity=".55" stroke="#fff" stroke-width=".4"/><g fill="#eb323e" stroke="#14232b" stroke-width=".4"><circle cx="-11.5" cy="-27.6" r="1.7"/><circle cx="-8.4" cy="-9.7" r="1.7"/><circle cx="-11.7" cy="18.9" r="1.7"/><circle cx="-3" cy="22.8" r="1.7"/><circle cx="-19.4" cy="0.9" r="1.7"/><circle cx="-3.7" cy="2.7" r="1.7"/><circle cx="-15.4" cy="9" r="1.7"/><circle cx="-21.1" cy="-32.4" r="1.7"/></g><g fill="#ffde28" stroke="#14232b" stroke-width=".4"><circle cx="-13.9" cy="4" r="1.7"/><circle cx="-22.5" cy="-28.3" r="1.7"/><circle cx="-4.2" cy="5" r="1.7"/><circle cx="-15" cy="-9.6" r="1.7"/><circle cx="-14.4" cy="16.5" r="1.7"/><circle cx="-15.3" cy="-21.2" r="1.7"/><circle cx="-24.3" cy="-10.8" r="1.7"/><circle cx="-23.6" cy="3.2" r="1.7"/><circle cx="0.9" cy="-3.9" r="1.7"/><circle cx="-22.5" cy="16.4" r="1.7"/></g></svg><span><strong>Brazil 1–2 Norway, World Cup 2026</strong>Five situations from the TV broadcast, replayed on a drawn pitch with tactical notes. Here the camera moves and zooms, so the pitch is found again in every frame.</span></a>
   <section id="more" hidden><h2>Clips</h2><div id="pick"></div></section>
 </main>
 <dialog id="dlg" aria-labelledby="dt">
@@ -39,7 +40,7 @@
   <p>The clips here are the best of eight that were tried. Across all eight, from a match it was not trained on, it finds 90% of the outfield players and shows the right block 94% of the time.</p>
   <p>On 20 professional matches, always ones it had not seen, the network agrees with the data provider’s label in 86% of frames. <a href="matches.html">Try it on full matches</a>.</p>
   <h3>What it doesn’t do</h3>
-  <p>It needs a fixed camera that sees the whole pitch. Who has the ball comes from the dataset’s event list, not from the video.</p>
+  <p>The clips come from a fixed camera that sees the whole pitch. A version for moving TV cameras is used on <a href="norway.html">Brazil–Norway</a>, but it hasn’t been checked against tracking data yet. In the clips, who has the ball comes from the dataset’s event list, not from the video.</p>
   <p class="cr" id="cr"></p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
