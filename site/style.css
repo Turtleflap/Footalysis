@@ -66,7 +66,7 @@
 button,
 select {
   background: var(--board);
-  border: 1px solid #aebbb3;
+  border: 1px solid #c8cdd5;
   border-radius: 6px;
   padding: 8px 13px;
   font-size: 16px;
@@ -85,17 +85,17 @@ select {
   max-width: 100%;
 }
 button.main {
-  background: var(--forest);
+  background: var(--dark);
   color: #fff;
-  border-color: var(--forest);
+  border-color: var(--dark);
   min-width: 80px;
 }
 button:hover {
-  border-color: var(--forest);
-  background: #e7ece4;
+  border-color: var(--dark);
+  background: #f4f5f7;
 }
 button.main:hover {
-  background: #325a4d;
+  background: #344051;
 }
 .ctl label {
   font-size: 16px;
@@ -150,7 +150,7 @@ input[type="range"] {
 }
 .prob .t {
   height: 14px;
-  background: #e7ebe1;
+  background: #e6e8ec;
 }
 .prob .t i {
   display: block;
@@ -261,7 +261,7 @@ figcaption {
 #chart {
   width: 100%;
   height: auto;
-  font-family: Barlow, sans-serif;
+  font-family: inherit;
 }
 table {
   border-collapse: collapse;
@@ -328,7 +328,7 @@ footer p {
 }
 
 #pitch {
-  background: #e8eee4;
+  background: #f4f5f7;
   border-radius: 6px;
 }
 .teams,

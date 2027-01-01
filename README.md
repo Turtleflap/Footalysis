@@ -1,15 +1,15 @@
 # Footalysis
 
-**See how a football team defends.** Footalysis finds every player in a match video, maps them onto the pitch and measures the defending team: its shape, the space behind it, the gaps in the back line and who controls which part of the grass. Each number is drawn on the pitch and explained in one plain sentence.
+**See how a football team defends.** Footalysis detects players in a match video, maps them onto the pitch and measures the defending team: its shape, the space behind it, the gaps in the back line and who controls which part of the grass. Each number is drawn on the pitch and explained in one plain sentence.
 
 **Live demo:** https://footalysis.netlify.app
 
 ## Presenting locally
 
-Open `site/index.html` in a modern browser. The site uses local scripts, fonts, data and four video clips. Keep the folder together. No build or internet connection is required. Netlify uses the same `site` directory.
+Open `site/index.html` in a modern browser. The site uses local scripts, data and four video clips. Keep the folder together. No build or internet connection is required. Netlify uses the same `site` directory.
 
 - **Brazil–Norway** opens the reconstructed match. Choose a moment, then a measurement. Team shape pauses at the annotated plays. Select Continue to resume.
-- **Video analysis** pairs the match footage with a synchronised pitch diagram. Auto cycle changes the measurement every eight seconds. Choose a measurement to keep it on screen. The layers control hides or shows the video graphics.
+- **Video analysis** pairs the match footage with a synchronised pitch diagram. Original, Player positions and Tactical view switch layers without seeking. Optional Auto cycle changes the measurement every eight seconds. Choose a measurement to keep it on screen. The layers control hides or shows the video graphics.
 - In either replay, press Space to play or pause, the arrow keys to seek one second, or F to switch full screen. The speed menu goes from 0.25× to 2×. Reduced motion disables automatic playback.
 - **Full matches** lets you move defenders and compare the model’s classification with the provider’s label.
 
@@ -55,7 +55,7 @@ The tactics model lives in `data.py`, `net.py` and `export.py`. Get its data wit
 
 **Overnight on a cluster (LSF, one A100):** `bash hpc/start.sh`. It installs, downloads, fine-tunes YOLO26 overnight on marked clips from six matches, and builds new clips from another match. The new weights are only used if they beat the standard ones.
 
-**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. The [Brazil–Norway page](https://footalysis.netlify.app) shows five moments measured this way. The notes there were written by hand. This part is new, and its positions have not been checked against tracking data.
+**A TV broadcast, on your own Mac:** `bash tv/setup_mac.sh` once, then `bash tv/run_mac.sh match.mp4`. The pitch is found again in every frame with [PnLCalib](https://github.com/mguti97/PnLCalib), so the camera may pan and zoom. Only numbers are saved. The [Brazil–Norway page](https://footalysis.netlify.app/replay.html) shows five moments measured this way. The notes there were written by hand. This part is new, and its positions have not been checked against tracking data.
 
 ## Limits
 
@@ -65,4 +65,4 @@ The tactics model lives in `data.py`, `net.py` and `export.py`. Get its data wit
 
 ## Credits
 
-Video: [SoccerTrack v2](https://github.com/AtomScott/SoccerTrack-v2), Scott et al., CC BY 4.0, cropped and with graphics added. Match data: [SkillCorner Open Data](https://github.com/SkillCorner/opendata), MIT. Detector: Ultralytics YOLO26, AGPL-3.0. Typeface: Barlow, SIL Open Font License. Made by Henrik Træland.
+Video: [SoccerTrack v2](https://github.com/AtomScott/SoccerTrack-v2), Scott et al., CC BY 4.0, cropped and with graphics added. Match data: [SkillCorner Open Data](https://github.com/SkillCorner/opendata), MIT. Detector: Ultralytics YOLO26, AGPL-3.0. Made by Henrik Træland.

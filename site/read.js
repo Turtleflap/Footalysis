@@ -13,10 +13,10 @@ const el = (n, a, p) => {
 const put = (e, v) => {
   if (e.textContent !== v) e.textContent = v;
 };
-const HEX = ["#d7bf7e", "#88bda4", "#204f44"],
+const HEX = ["#ffb648", "#73adf5", "#254982"],
   WORD = ["High block", "Mid block", "Low block"],
   YEL = "#ffd23f",
-  INK = "#142f29";
+  INK = "#15171b";
 const LIMIT = { behind: [28, 43], length: [24.4, 32.2], width: [33.9, 38.5], gap: [12.1, 14.9] }; // the lower and upper third of 15,937 defending moments in three professional matches
 
 /* ---- measuring ---- */
@@ -245,7 +245,7 @@ function Pen(S) {
             (0.62 * Math.hypot(a[0] - p[0], a[1] - p[1])) / Math.hypot(b[0] - p[0], b[1] - p[1]),
           ),
         );
-      return `<text transform="matrix(${[(a[0] - p[0]) * k, (a[1] - p[1]) * k, (b[0] - p[0]) * k * h * lean, S.film ? ex * k * 0.82 : (b[1] - p[1]) * k * h, p[0], p[1]].map((v) => v.toFixed(4)).join(" ")})" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="100" fill="${c}" stroke="${INK}" stroke-opacity=".55" stroke-width="7" paint-order="stroke">${t}</text>`;
+      return `<text transform="matrix(${[(a[0] - p[0]) * k, (a[1] - p[1]) * k, (b[0] - p[0]) * k * h * lean, S.film ? ex * k * 0.82 : (b[1] - p[1]) * k * h, p[0], p[1]].map((v) => v.toFixed(4)).join(" ")})" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-weight="600" font-size="100" fill="${c}" stroke="${INK}" stroke-opacity=".55" stroke-width="7" paint-order="stroke">${t}</text>`;
     },
   };
   return pen;

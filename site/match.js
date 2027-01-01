@@ -4,7 +4,7 @@ const F = $("f"),
   TEAM = ["Brazil", "Norway"],
   KIT = ["#ffdf2b", "#ea3a45"],
   SHORTS = ["#2b5fd0", "#ffffff"],
-  HI = "#a9f4dc",
+  HI = "#91c5ff",
   KEYS = ["block", "behind", "length", "gap", "ball", "space"];
 Object.assign(WORD, { 3: "On the run", 4: "High press" });
 HEX[3] = HEX[1];
@@ -42,14 +42,14 @@ const S = { px, u: 1, big: 6 },
   P = Pen(S),
   q1 = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1),
   poly = (a, closed = true) => "M" + a.map((p) => q1(px(...p))).join("L") + (closed ? "Z" : "");
-const back = el("rect", { fill: "#142f29" }, F),
+const back = el("rect", { fill: "#15171b" }, F),
   L = {};
 for (const k of ["turf", "dim", "art", "trail", "feet", "men", "ball", "note"])
   L[k] = el("g", { id: k }, F);
 const T = {
-  out: el("path", { fill: "#234c3c" }, L.turf),
-  a: el("path", { fill: "#36694e" }, L.turf),
-  b: el("path", { fill: "#3b7356" }, L.turf),
+  out: el("path", { fill: "#203043" }, L.turf),
+  a: el("path", { fill: "#384e65" }, L.turf),
+  b: el("path", { fill: "#3d546c" }, L.turf),
   line: el(
     "path",
     {
@@ -757,7 +757,8 @@ Object.keys(GAME)
     b.dataset.k = k;
     s.textContent = GAME[k].clock;
     b.title = GAME[k].title;
-    b.append(s, GAME[k].title.replace("Carrying through the press", "Beating the press"));
+    const labels = { 2: "Breaking the press", 3: "Haaland’s header", 4: "Haaland’s second goal" };
+    b.append(s, labels[k] || GAME[k].title);
     b.onclick = () => {
       open(k, true);
       b.scrollIntoView({ block: "nearest", inline: "nearest" });

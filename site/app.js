@@ -4,8 +4,8 @@ const $ = (i) => document.getElementById(i),
   NS = "http://www.w3.org/2000/svg",
   BL = ["High block", "Mid block", "Low block"],
   COL = ["var(--high)", "var(--mid)", "var(--low)"],
-  HEX = ["#d7bf7e", "#79ae96", "#245c50"],
-  INK = ["#142f29", "#142f29", "#fff"];
+  HEX = ["#ffb648", "#73adf5", "#254982"],
+  INK = ["#15171b", "#15171b", "#fff"];
 const OTHER = {
   3: "Direct ball",
   4: "Transition",
@@ -121,7 +121,7 @@ if (typeof window !== "undefined" && window.document) {
       W = M.W;
     S.innerHTML = "";
     S.setAttribute("viewBox", `${-L / 2 - 3} ${-W / 2 - 3} ${L + 6} ${W + 6}`);
-    const g = el("g", { fill: "none", stroke: "#8ba895", "stroke-width": 0.28 }, S);
+    const g = el("g", { fill: "none", stroke: "#788493", "stroke-width": 0.28 }, S);
     el("rect", { x: -L / 2, y: -W / 2, width: L, height: W }, g);
     el("path", { d: `M0 ${-W / 2}V${W / 2}` }, g);
     el("circle", { r: 9.15 }, g);
@@ -157,7 +157,7 @@ if (typeof window !== "undefined" && window.document) {
     });
     S.ball = el(
       "circle",
-      { r: 0.85, fill: "#142f29", stroke: "#fff", "stroke-width": 0.3, "pointer-events": "none" },
+      { r: 0.85, fill: "#15171b", stroke: "#fff", "stroke-width": 0.3, "pointer-events": "none" },
       S,
     );
   }
@@ -284,7 +284,7 @@ if (typeof window !== "undefined" && window.document) {
     o.height = H;
     const g = o.getContext("2d"),
       h = H / 2 - 2 * r;
-    g.fillStyle = "#e7ebe1";
+    g.fillStyle = "#e6e8ec";
     g.fillRect(0, 0, W, h);
     g.fillRect(0, H / 2 + r, W, h);
     for (let i = 0; i < M.n; i++) {
@@ -293,14 +293,14 @@ if (typeof window !== "undefined" && window.document) {
       g.fillStyle = HEX[D.pred[i]];
       g.fillRect((i / M.n) * W, home ? 0 : H / 2 + r, Math.max(W / M.n, 1) + 0.5, h);
     }
-    g.font = `600 ${13 * r}px Barlow,sans-serif`;
+    g.font = `600 ${13 * r}px Arial,sans-serif`;
     g.textBaseline = "middle";
     [M.home, M.away].forEach((n, k) => {
       const y = k ? H / 2 + r : 0,
         w = g.measureText(n).width;
-      g.fillStyle = "#fffefa";
+      g.fillStyle = "#ffffff";
       g.fillRect(0, y, w + 14 * r, h);
-      g.fillStyle = "#142f29";
+      g.fillStyle = "#15171b";
       g.fillText(n, 5 * r, y + h / 2 + r * 0.5);
     });
   }
@@ -312,7 +312,7 @@ if (typeof window !== "undefined" && window.document) {
     g.drawImage(img, 0, 0);
     const x = (i / M.n) * c.width,
       r = devicePixelRatio || 1;
-    g.fillStyle = "#142f29";
+    g.fillStyle = "#15171b";
     g.fillRect(x - r, 0, 2 * r, c.height);
   }
   function play(on) {
@@ -403,18 +403,18 @@ if (typeof window !== "undefined" && window.document) {
       X = (v) => 46 + (v / 5) * 290,
       Y = (v) => 236 - ((v - 0.75) / 0.15) * 206,
       xs = [0, 1, 2, 3, 5],
-      q = "#53645d",
+      q = "#626871",
       txt = (x, y, s, a = {}) => {
         el("text", { x, y, fill: q, "font-size": 14, ...a }, S).textContent = s;
       };
     for (const v of [0.75, 0.8, 0.85, 0.9]) {
-      el("path", { d: `M46 ${Y(v)}H336`, stroke: "#d4d9cf" }, S);
+      el("path", { d: `M46 ${Y(v)}H336`, stroke: "#e6e8ec" }, S);
       txt(38, Y(v) + 5, pct(v), { "text-anchor": "end" });
     }
     xs.forEach((v) => txt(X(v), 256, v + " m", { "text-anchor": "middle" }));
     for (const [k, c, l1, l2] of [
       ["clean", "#8a6d1f", "Trained on", "clean positions"],
-      ["messy", "#245c50", "Trained on", "messy positions"],
+      ["messy", "#254982", "Trained on", "messy positions"],
     ]) {
       el(
         "path",
@@ -427,12 +427,12 @@ if (typeof window !== "undefined" && window.document) {
         S,
       );
       const y = Y(m[k][4]);
-      txt(346, y - 3, l1, { fill: "#142f29" });
-      txt(346, y + 14, l2, { fill: "#142f29" });
+      txt(346, y - 3, l1, { fill: "#15171b" });
+      txt(346, y + 14, l2, { fill: "#15171b" });
       xs.forEach((v, i) => {
         const p = el(
           "circle",
-          { cx: X(v), cy: Y(m[k][i]), r: 4.5, fill: c, stroke: "#e7ebe1", "stroke-width": 2 },
+          { cx: X(v), cy: Y(m[k][i]), r: 4.5, fill: c, stroke: "#e6e8ec", "stroke-width": 2 },
           S,
         );
         el("title", {}, p).textContent = `${l1} ${l2}, ${v} m error: ${(100 * m[k][i]).toFixed(1)}%`;

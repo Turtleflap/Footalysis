@@ -3,7 +3,7 @@
   const $ = (i) => document.getElementById(i),
     NS = "http://www.w3.org/2000/svg",
     V = $("v"),
-    HEX = ["#d7bf7e", "#79ae96", "#418372"],
+    HEX = ["#ffb648", "#73adf5", "#1261d5"],
     WORD = ["High block", "Mid block", "Low block"],
     TEAM = ["#5395ff", "#ffffff"];
   const el = (n, a, p) => {
@@ -87,10 +87,12 @@
   const layer = el("g", {}, g);
   let mode = "block",
     readings = [],
-    cycle = !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    cycle = false,
+    view = "tactics",
     elapsed = 0;
   const tabs = Tabs(modes, (k) => {
     cycle = false;
+    setView("tactics");
     selectMode(k);
     draw(true);
   });
@@ -101,6 +103,7 @@
     $("tour").setAttribute("aria-pressed", cycle);
   }
   $("tour").onclick = () => {
+    setView("tactics");
     cycle = !cycle;
     selectMode(mode);
   };
@@ -133,7 +136,7 @@
     el("ellipse", { stroke: color, "stroke-width": 4, fill: "none" }, g),
   );
   const distanceLabel = el("g", {}, g);
-  const box = el("rect", { fill: "#112f28", rx: 6 }, distanceLabel);
+  const box = el("rect", { fill: "#15171b", rx: 6 }, distanceLabel);
   const meterText = el(
     "text",
     { fill: "#fff", "font-weight": 600, "text-anchor": "middle" },
@@ -143,13 +146,13 @@
   function createPitch(svg) {
     const marks = el(
       "g",
-      { fill: "none", stroke: "#cbdfce", "stroke-opacity": 0.62, "stroke-width": 0.42 },
+      { fill: "none", stroke: "#c8cdd5", "stroke-opacity": 0.62, "stroke-width": 0.42 },
       svg,
     );
-    el("rect", { x: -52.5, y: -34, width: 105, height: 68, fill: "#244f40" }, marks);
+    el("rect", { x: -52.5, y: -34, width: 105, height: 68, fill: "#203043" }, marks);
     el("path", { d: "M0 -34V34" }, marks);
     el("circle", { r: 9.15 }, marks);
-    el("circle", { r: 0.54, fill: "#cbdfce" }, marks);
+    el("circle", { r: 0.54, fill: "#c8cdd5" }, marks);
     for (const side of [-1, 1]) {
       const end = el("g", { transform: "scale(" + side + " 1)" }, marks);
       el(
@@ -159,12 +162,12 @@
         },
         end,
       );
-      el("circle", { cx: 41.5, r: 0.5, fill: "#cbdfce" }, end);
+      el("circle", { cx: 41.5, r: 0.5, fill: "#c8cdd5" }, end);
     }
     const cover = el("path", { stroke: "#fff", "stroke-width": 0.42, "fill-opacity": 0.55 }, svg);
     const lineAtGoal = el("path", { stroke: "#ffda60", "stroke-width": 0.8 }, svg);
     const dots = pairs((color) =>
-      el("circle", { r: 1.58, fill: color, stroke: "#14312a", "stroke-width": 0.36 }, svg),
+      el("circle", { r: 1.58, fill: color, stroke: "#15171b", "stroke-width": 0.36 }, svg),
     );
     return { cover, lineAtGoal, dots };
   }
@@ -291,7 +294,7 @@
           : "Too few defenders are visible for this measurement.",
     );
     let highlighted;
-    if (mode !== "block" && m && show) {
+    if (view === "tactics" && mode !== "block" && m && show) {
       const unit = 1000 / sceneH();
       const projection = {
         px,
@@ -313,7 +316,7 @@
       highlighted = art.lit;
     } else if (layer.firstElementChild) layer.replaceChildren();
 
-    shape.style.display = distanceLabel.style.display = show && mode === "block" ? "" : "none";
+    shape.style.display = distanceLabel.style.display = view === "tactics" && show && mode === "block" ? "" : "none";
 
     if (show && mode === "block") {
       const path = outline.flatMap((p, n) =>
@@ -339,17 +342,17 @@
       e.setAttribute("cy", v);
       e.setAttribute("rx", r);
       e.setAttribute("ry", r * 0.36);
-      e.style.opacity = a === k && !turn ? 1 : 0.48;
+      e.style.opacity = view === "positions" || (a === k && !turn) ? 1 : 0.48;
     });
     drawPitch(radar, teams, outline, x, c);
     if (C.cover) drawPitch(inset, teams, outline, x, c);
     const metres = (n) => (show ? Math.round(n) + " m" : "–");
     put("distance", metres(m?.behind));
-    put("depth", metres(m?.length));
-    put("width", metres(m?.width));
+    put("blueCount", String(teams[0].length));
+    put("whiteCount", String(teams[1].length));
     put("team", turn ? "Possession change" : C.names[k] + " defending");
     put("block", turn ? "Turnover" : show ? WORD[c] : "Out of view");
-    $("kit").firstElementChild.style.color = turn ? "#cedbd2" : TEAM[k];
+    $("kit").firstElementChild.style.color = turn ? "#e6e8ec" : TEAM[k];
     $("kit").firstElementChild.style.visibility = turn ? "hidden" : "";
     put("elapsed", stamp(t));
     put("duration", stamp(Math.round(duration())));
@@ -371,7 +374,7 @@
       while (end < C.n && key(end) === key(start)) end++;
       const segment = document.createElement("i");
       segment.style.width = (100 * (end - start)) / C.n + "%";
-      segment.style.background = HEX[key(start)] || "#b7c1b8";
+      segment.style.background = HEX[key(start)] || "#c8cdd5";
       bar.append(segment);
       start = end;
     }
@@ -423,6 +426,7 @@
   function openClip(id, autoplay) {
     V.pause();
     C = CLIP[id];
+    put("clipname", C.title);
     cam = null;
     $("error").hidden = true;
     V.poster = window.INLINE ? "" : "clips/" + id + ".jpg";
@@ -485,12 +489,26 @@
   }
   $("expand").onclick = fullScreen;
   document.addEventListener("fullscreenchange", updateScreen);
-  $("overlay").onclick = () => {
-    const visible = $("overlay").getAttribute("aria-pressed") !== "true";
+  // Layer changes keep the same video frame, camera crop and pitch coordinates.
+  const layers = ["film", "positions", "tactics"];
+  function setView(next) {
+    view = next;
+    for (const id of layers) $(id).setAttribute("aria-pressed", id === view);
+    const visible = view !== "film";
     $("overlay").setAttribute("aria-pressed", visible);
-    $("overlay").title = visible ? "Hide tactical overlay" : "Show tactical overlay";
+    $("overlay").title = visible ? "Hide overlay" : "Show tactical overlay";
     g.style.visibility = visible ? "visible" : "hidden";
+    $("map").style.visibility = visible ? "visible" : "hidden";
+    if (view !== "tactics") {
+      cycle = false;
+      $("tour").setAttribute("aria-pressed", false);
+    }
+  }
+  for (const id of layers) $(id).onclick = () => {
+    setView(id);
+    if (C) draw();
   };
+  $("overlay").onclick = () => $(view === "film" ? "tactics" : "film").onclick();
   V.onplay = V.onpause = sync;
   V.onseeked = () => draw(true);
   V.onloadedmetadata = () => {
