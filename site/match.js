@@ -540,7 +540,7 @@ function words(N, m, c, dt) {
 }
 
 /* ---- freeze and explain, long enough to read, then play on ---- */
-const reading = (n) => clamp(1.5 + `${n.h} ${n.p}`.split(/\s+/).length * 0.24, 6, 13);
+const reading = (n) => clamp(0.5 + `${n.h} ${n.p}`.split(/\s+/).length * 0.2, 4, 7);
 let BOX = [];
 function label(spots, s, bg, fg, size) {
   // tries each spot and keeps the one that covers least
