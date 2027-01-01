@@ -4,9 +4,14 @@
 
 **Live demo:** https://footalysis.netlify.app
 
-![Brazil against Norway rebuilt in 3D, with Haaland alone against one defender before the first goal](readme.jpg)
+## Presenting locally
 
-The site has three parts: five moments from Brazil 1–2 Norway rebuilt in 3D from the TV picture, real video with the measurements drawn on the grass, and three full matches to explore.
+Open `site/index.html` in a modern browser. The site uses local scripts, fonts, data and four video clips. Keep the folder together. No build or internet connection is required. Netlify uses the same `site` directory.
+
+- **Brazil–Norway** opens the reconstructed match. Choose a moment, then a measurement. Team shape pauses at the annotated plays. Select Continue to resume.
+- **Video analysis** pairs the match footage with a synchronised pitch diagram. Auto cycle changes the measurement every eight seconds. Choose a measurement to keep it on screen. The layers control hides or shows the video graphics.
+- In either replay, press Space to play or pause, the arrow keys to seek one second, or F to switch full screen. The speed menu goes from 0.25× to 2×. Reduced motion disables automatic playback.
+- **Full matches** lets you move defenders and compare the model’s classification with the provider’s label.
 
 ## Results
 

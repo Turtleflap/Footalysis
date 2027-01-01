@@ -1,39 +1,163 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Footalysis: see how a football team defends</title>
-<meta name="description" content="Footalysis watches a football match and explains how the teams defend. Five moments from Brazil 1–2 Norway at the 2026 World Cup, rebuilt in 3D.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='1' width='6' height='14' fill='%233b93a0'/%3E%3Ccircle cx='7' cy='8' r='3' fill='%231f5fd0'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="app.css">
-</head>
-<body>
-<header><h1><a href="index.html">Footalysis</a></h1><nav><a href="index.html" aria-current="page">Brazil–Norway</a><a href="video.html">On video</a><a href="matches.html">Full matches</a><button id="how" class="last">How it works</button><a class="code" href="https://github.com/Turtleflap/Football-tactics-analysis">Code</a></nav></header>
-<main>
-  <div id="moments" role="group" aria-label="Choose a moment"></div>
-  <div class="stage">
-    <svg id="f" role="img" aria-label="The pitch in 3D with both teams and the ball"></svg>
-    <p class="bug"><span id="clock"></span><span class="t"><i style="background:#ffdf2b"></i>BRA</span><span id="score"></span><span class="t">NOR<i style="background:#ea3a45"></i></span></p>
-  </div>
-  <div class="time"><button id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div class="track"><div id="bar" aria-hidden="true"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Time"></div></div>
-  <div class="read" id="read"><div class="num"><b id="val"></b><span id="lab"></span></div><p id="txt" aria-live="polite"></p></div>
-  <div id="tabs" role="group" aria-label="Choose what to look at"></div>
-  <p class="src">Brazil 1–2 Norway, World Cup 2026. Positions are measured from the TV picture, so only players the camera saw are shown. The ball’s position is approximate. Built by Henrik Træland.</p>
-</main>
-<dialog id="dlg" aria-labelledby="dt">
-  <h2 id="dt">How it works</h2>
-  <ol>
-    <li>YOLO26 finds the players in the picture.</li>
-    <li>The painted lines on the pitch turn pixels into metres. A TV camera moves and zooms, so this is done again and again through the clip.</li>
-    <li>Shirt colour splits the teams.</li>
-    <li>A small neural network reads the shape of the defending team: high, mid or low block.</li>
-  </ol>
-  <p>What counts as “a lot” or “a little” comes from three full professional matches. A lot means more than in two out of three moments there.</p>
-  <h3>How good is it?</h3>
-  <p>On 20 professional matches it had not seen, the network agrees with the data provider’s label in 86% of frames. On <a href="video.html">video from a fixed camera</a> it finds 90% of the outfield players and shows the right block 94% of the time.</p>
-  <h3>What it doesn’t do</h3>
-  <p>The positions on this page haven’t been checked against tracking data for the match. The notes were written by hand after watching the moments. The footage belongs to FIFA and its broadcasters and isn’t shown.</p>
-  <form method="dialog"><button>Close</button></form>
-</dialog>
-<script src="data/brazil-norway.js"></script><script src="read.js"></script><script src="match.js"></script>
-</body></html>
+<html lang="en" class="index matchday">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Footalysis: see how a football team defends</title>
+    <meta
+      name="description"
+      content="Footalysis watches a football match and explains how the teams defend. Five moments from Brazil 1–2 Norway at the 2026 World Cup, rebuilt in 3D."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="viewer.css" />
+  </head>
+  <body>
+    <header class="mast">
+      <div class="wrap">
+        <a class="brand" href="index.html"
+          ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+            <g transform="skewX(-13) translate(8 0)" fill="#e5c475">
+              <path d="M2 4h29v6H2zM2 15h21v6H2zM2 26h7v10H2z" />
+              <circle cx="20" cy="30" r="4" />
+            </g></svg
+          >Footalysis</a
+        >
+        <nav aria-label="Main">
+          <a href="index.html" aria-current="page">Brazil–Norway</a
+          ><a href="video.html">Video analysis</a><a href="matches.html">Full matches</a>
+        </nav>
+        <a
+          class="repo"
+          id="repo"
+          href="https://github.com/Turtleflap/Football-tactics-analysis"
+          aria-label="Source code on GitHub"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <path d="M8 7 3 12l5 5m8-10 5 5-5 5M14 4l-4 16" /></svg
+          ><span>Source code</span>
+        </a>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Brazil 1–2 Norway</h1>
+          <p>World Cup 2026 · Five moments reconstructed from the TV broadcast.</p>
+        </div>
+        <button class="outline" id="how" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5m0-9v.4" />
+          </svg>
+          How it works
+        </button>
+      </div>
+      <section id="player" aria-label="Tactical replay">
+        <div class="stage" id="stage">
+          <svg
+            id="f"
+            role="img"
+            aria-label="Three-dimensional pitch showing player positions and the ball"
+          ></svg>
+          <p class="bug">
+            <span id="clock"></span><span class="t">BRA</span><span id="score"></span
+            ><span class="t">NOR</span>
+          </p>
+        </div>
+        <div class="ctl">
+          <button id="play" aria-label="Play" title="Play (Space)">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M6 3.8Q6 2 7.6 3L21 11Q22.6 12 21 13L7.6 21Q6 22 6 20.2Z"
+              /></svg
+            ><svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path fill="currentColor" stroke="none" d="M5 4H10V20H5ZM14 4H19V20H14Z" />
+            </svg>
+          </button>
+          <span id="elapsed">0:00</span>
+          <div class="track">
+            <div id="bar" aria-hidden="true"></div>
+            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Clip time" />
+          </div>
+          <span id="duration"></span>
+          <select id="speed" aria-label="Playback speed" title="Playback speed">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option selected value="1">1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+
+          <button id="expand" aria-label="Full screen" title="Full screen (F)">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" /></svg
+            ><svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6" />
+            </svg>
+          </button>
+        </div>
+
+        <aside class="analysis">
+          <h2>Key moments</h2>
+          <div id="moments" role="group" aria-label="Choose a moment"></div>
+        </aside>
+        <div class="read" id="read">
+          <div class="num">
+            <span id="lab"></span>
+            <h2 id="val"></h2>
+          </div>
+          <p id="txt" aria-live="polite"></p>
+          <button id="continue" hidden>Continue →</button>
+        </div>
+      </section>
+      <div id="tabs" role="group" aria-label="Choose a tactical measurement"></div>
+      <p class="source">
+        Only players visible in the broadcast are shown. The ball position is approximate. The replay
+        pauses for notes in the team shape view.
+      </p>
+    </main>
+    <footer>
+      Footalysis by Henrik Træland
+      <a href="matches.html#accuracy"
+        >Model accuracy
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+          <path d="M4 12H20M13 5L20 12L13 19" /></svg
+      ></a>
+    </footer>
+    <dialog id="dlg" aria-labelledby="dt">
+      <h2 id="dt">How it works</h2>
+      <ol>
+        <li>YOLO26 finds the players in the picture.</li>
+        <li>
+          The painted lines on the pitch turn pixels into metres. A TV camera moves and zooms, so this
+          is done again and again through the clip.
+        </li>
+        <li>Shirt colour splits the teams.</li>
+        <li>A small neural network reads the shape of the defending team: high, mid or low block.</li>
+      </ol>
+      <p>
+        What counts as “a lot” or “a little” comes from three full professional matches. A lot means
+        more than in two out of three moments there.
+      </p>
+      <h3>How good is it?</h3>
+      <p>
+        On 20 professional matches it had not seen, the network agrees with the data provider’s label
+        in 86% of frames. On <a href="video.html">video from a fixed camera</a> it finds 90% of the
+        outfield players and shows the right block 94% of the time.
+      </p>
+      <h3>What it doesn’t do</h3>
+      <p>
+        The positions on this page haven’t been checked against tracking data for the match. The notes
+        were written by hand after watching the moments. The footage belongs to FIFA and its
+        broadcasters and isn’t shown.
+      </p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <script src="data/brazil-norway.js"></script>
+    <script src="read.js"></script>
+    <script src="match.js"></script>
+  </body>
+</html>
