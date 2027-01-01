@@ -4,6 +4,8 @@
 
 **Live demo:** https://footalysis.netlify.app
 
+![Footalysis on match video: the defending team in a mid block, 42 metres from its own goal, with the ball carrier marked](readme.jpg)
+
 ## Presenting locally
 
 Open `site/index.html` in a modern browser. The site uses local scripts, data and four video clips. Keep the folder together. No build or internet connection is required. Netlify uses the same `site` directory.
