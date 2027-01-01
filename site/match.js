@@ -39,7 +39,7 @@ function now() {
   for (const q of G.tracks) { const k = i - q.i, N = q.p.length/2; q.on = k >= 0 && k < N; if (!q.on) continue; const m = Math.min(k + 1, N - 1); q.at = [mixin(q.p[2*k], q.p[2*m], w)/10, mixin(q.p[2*k+1], q.p[2*m+1], w)/10]; q.v = Math.hypot(q.p[2*m] - q.p[2*k], q.p[2*m+1] - q.p[2*k+1])/10*G.rate; q.o = Math.min(1, .25 + .4*Math.min(k + w, N - k - w)); (q.t === G.def ? D : A).push(q.at); }
   return {i, j, w, D, A, ball: ballAt(s)};
 }
-function ballAt(s) { s = clamp(s, 0, G.n - 1); const i = s | 0, j = Math.min(i + 1, G.n - 1), a = G.ball[i], b = G.ball[j] || a; return a ? [mixin(a[0], b[0], s - i)/10, mixin(a[1], b[1], s - i)/10] : null; }
+function ballAt(s) { s = clamp(s, 0, G.n - 1); const i = s | 0, j = Math.min(i + 1, G.n - 1), a = G.ball[i], b = G.ball[j] || a; return a ? [mixin(a[0], b[0], s - i)/10, mixin(a[1], b[1], s - i)/10, mixin(a[2] || 0, b[2] || 0, s - i)/10] : null; }
 function goalCam() { const s = clamp(t*G.rate, 0, G.n - 1), i = s | 0, j = Math.min(i + 1, G.n - 1), R = lens === "behind" || lens === "ball" ? path2 : path1, a = R[i], b = R[j]; return {x: mixin(a.x, b.x, s - i), y: mixin(a.y, b.y, s - i), s: mixin(a.s, b.s, s - i)}; }
 function framing(withGoal) {                                  // follow the play smoothly, and keep the goal in the picture when it matters
   const small = W < 700, lo = small ? 40 : 58, hi = small ? 58 : 88, raw = []; let keep = {x: 0, y: -2, s: 70};
@@ -58,7 +58,7 @@ function draw(dt = 0) {
 }
 function ball(b, who) {                                       // trail, ring on the grass, the ball itself and a marker above it
   if (!b) { L.ball.innerHTML = L.trail.innerHTML = ""; return; } const s = t*G.rate; let tr = ""; for (let k = 0; k < 10; k++) { const a = ballAt(s - k*.55), c = ballAt(s - (k + 1)*.55); if (!a || !c || s - k*.55 <= 0) break; const p = px(...a), q = px(...c); tr += `<path d="M${q1(p)}L${q1(q)}" stroke="#fff" stroke-width="${(9 - k*.7).toFixed(1)}" stroke-opacity="${(.62*(1 - k/10)).toFixed(2)}" stroke-linecap="round"/>`; } L.trail.innerHTML = tr;
-  const a = px(...b), z = a[2]*S.fig, r = Math.max(z*.19, 6.5), top = a[1] - (who ? z*2.12 : r*2 + 8), h = Math.max(13, z*.42); L.ball.innerHTML = `<ellipse cx="${a[0]}" cy="${a[1]}" rx="${r*2.6}" ry="${r*1.3}" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="2.5"/><circle cx="${a[0]}" cy="${a[1] - r}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="1.5"/><path d="M${a[0]} ${top}l${-h*.72} ${-h}h${h*1.44}Z" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const a = px(b[0], b[1]), z = a[2]*S.fig, up = px(...b)[1], r = Math.max(z*.19, 6.5), top = Math.min(up - r*2 - 8, a[1] - (who ? z*2.12 : 0)), h = Math.max(13, z*.42); L.ball.innerHTML = `<ellipse cx="${a[0]}" cy="${a[1]}" rx="${r*2.6}" ry="${r*1.3}" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="2.5"/><circle cx="${a[0]}" cy="${up - r}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="1.5"/><path d="M${a[0]} ${top}l${-h*.72} ${-h}h${h*1.44}Z" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
 }
 function words(N, m, c, dt) {
   const d = TEAM[G.def], a = TEAM[1 - G.def], clock = /^(\d+):(\d+)$/.exec(G.clock); let k = G.clock; if (clock) { const s = +clock[1]*60 + +clock[2] + Math.floor(t); k = `${Math.floor(s/60)}:${String(s % 60).padStart(2, "0")}`; } put($("clock"), k);
