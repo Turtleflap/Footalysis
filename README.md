@@ -2,7 +2,7 @@
 
 **See how a football team defends.** Footalysis detects players in a match video, maps them onto the pitch and measures the defending team: its shape, the space behind it, the gaps in the back line and who controls which part of the grass. Each number is drawn on the pitch and explained in one plain sentence.
 
-### [Open Footalysis →](https://footalysis.netlify.app)
+**Website:** [footalysis.netlify.app](https://footalysis.netlify.app)
 
 ![Brazil vs Norway in Footalysis: Norway in a low block on the TV picture, with the ball carrier marked](readme.jpg)
 
