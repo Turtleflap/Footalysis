@@ -17,9 +17,9 @@ Open `site/index.html` in a modern browser. The site uses local scripts, data an
 
 ## Keep this private
 
-The Brazil–Norway page shows the TV picture under the graphics, and `site/analysis.mp4` is an analysis video in Norwegian. The footage belongs to FIFA and its broadcasters, so this repository and the Netlify site must stay private. To open either one again, first take out `site/tv/`, `site/analysis.mp4` and `analysis-video/pictures/`, also from the history.
+The Brazil–Norway page shows the TV picture under the graphics. The footage belongs to FIFA and its broadcasters, so this repository and the Netlify site must stay private. To open either one again, first take out `site/tv/` and `analysis-video/pictures/`, also from the history. The history also holds `site/analysis.mp4`, an earlier analysis video.
 
-[`analysis-video/`](analysis-video) has the code and the measured positions behind the video. The fine-tuned detector is in `weights/players.pt`.
+[`analysis-video/`](analysis-video) has the code and the measured positions behind the page, and can draw an analysis video in Norwegian. The fine-tuned detector is in `weights/players.pt`.
 
 ## Results
 

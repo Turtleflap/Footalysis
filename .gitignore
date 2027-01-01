@@ -17,5 +17,4 @@ __pycache__/
 *.mkv
 !site/clips/*.mp4
 !site/tv/*.mp4
-!site/analysis.mp4
 analysis-video/clips/

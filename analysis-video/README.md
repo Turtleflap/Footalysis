@@ -1,6 +1,6 @@
 # Analysis video
 
-The code and the measured positions behind `site/analysis.mp4` (4 minutes 43 seconds, in Norwegian) and the TV picture on the Brazil–Norway page.
+The code and the measured positions behind the TV picture on the Brazil–Norway page, and behind an analysis video in Norwegian (4 minutes 43 seconds) that is not in the repository.
 
 - `bash all.sh` draws the video again. It needs numpy, OpenCV, Pillow and ffmpeg, and the six source clips as `clips/utdrag_1.mp4` to `clips/utdrag_6.mp4`. Those are cut from the broadcast and are not in the repository.
 - `k1.py` to `k6.py` hold the texts and the timing for each situation. `lag.py` and `render.py` draw the graphics.
